@@ -1,0 +1,902 @@
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import confetti from 'canvas-confetti';
+import { 
+  BookOpen, 
+  CheckCircle2, 
+  XCircle, 
+  Trophy, 
+  RotateCcw, 
+  ChevronRight, 
+  Moon, 
+  Star,
+  Info,
+  ArrowLeft,
+  Lock,
+  Share2,
+  Check,
+  History,
+  ShieldCheck,
+  Heart,
+  Sparkles,
+  Eye,
+  Lightbulb,
+  MapPin,
+  Droplets,
+  Clock,
+  Map,
+  Users
+} from 'lucide-react';
+import { CATEGORIES } from './constants';
+import { QuizState, CategoryType, UserProgress, Question } from './types';
+
+const STORAGE_KEY = 'kuis_islami_progress';
+
+const CoinDisplay = ({ coins }: { coins: number }) => {
+  return (
+    <div className="flex items-center gap-2 bg-amber-100 px-3 py-1.5 rounded-full border border-amber-200 shadow-sm">
+      <motion.div
+        key={coins}
+        initial={{ scale: 1.5, rotate: 20 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 500, damping: 15 }}
+      >
+        <Sparkles className="w-4 h-4 text-amber-600 fill-current" />
+      </motion.div>
+      <motion.span 
+        key={`text-${coins}`}
+        initial={{ y: -10, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="font-bold text-amber-700 text-sm"
+      >
+        {coins}
+      </motion.span>
+    </div>
+  );
+};
+
+export default function App() {
+  const [state, setState] = useState<QuizState>({
+    currentQuestionIndex: 0,
+    score: 0,
+    showResult: false,
+    selectedAnswer: null,
+    isCorrect: null,
+    gameState: 'start',
+    selectedCategory: null,
+    selectedLevelId: null,
+    progress: { completedLevels: {}, coins: 100 },
+    hintUsed: false,
+    showHint: false,
+    showIntro: false,
+    categorySort: 'default'
+  });
+
+  const [isShared, setIsShared] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  // Load progress from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        setState(prev => ({ 
+          ...prev, 
+          progress: {
+            ...prev.progress,
+            ...parsed,
+            coins: typeof parsed.coins === 'number' ? parsed.coins : 100
+          } 
+        }));
+      } catch (e) {
+        console.error("Failed to load progress", e);
+      }
+    }
+  }, []);
+
+  // Save progress to localStorage
+  const saveProgress = (newProgress: UserProgress) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newProgress));
+    setState(prev => ({ ...prev, progress: newProgress }));
+  };
+
+  const currentCategory = useMemo(() => 
+    CATEGORIES.find(c => c.id === state.selectedCategory), 
+  [state.selectedCategory]);
+
+  const sortedCategories = useMemo(() => {
+    const cats = [...CATEGORIES];
+    if (state.categorySort === 'alpha') {
+      return cats.sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (state.categorySort === 'levels') {
+      return cats.sort((a, b) => b.levels.length - a.levels.length);
+    }
+    return cats;
+  }, [state.categorySort]);
+
+  const currentLevel = useMemo(() => 
+    currentCategory?.levels.find(l => l.id === state.selectedLevelId),
+  [currentCategory, state.selectedLevelId]);
+
+  const questions = currentLevel?.questions || [];
+  const currentQuestion = questions[state.currentQuestionIndex];
+
+  const triggerConfetti = useCallback(() => {
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+    const interval: any = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } });
+      confetti({ ...defaults, particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } });
+    }, 250);
+  }, []);
+
+  const goToCategorySelect = () => setState(prev => ({ ...prev, gameState: 'category-select' }));
+  
+  const selectCategory = (catId: CategoryType) => {
+    setState(prev => ({ ...prev, selectedCategory: catId, gameState: 'level-path' }));
+  };
+
+  const startLearning = (levelId: number) => {
+    const level = currentCategory?.levels.find(l => l.id === levelId);
+    if (!level) return;
+
+    setState(prev => ({
+      ...prev,
+      selectedLevelId: levelId,
+      currentQuestionIndex: 0,
+      gameState: 'learning'
+    }));
+  };
+
+  const startLevel = (levelId: number) => {
+    const categoryProgress = state.progress.completedLevels[state.selectedCategory!] || 0;
+    if (levelId > categoryProgress + 1) return; // Locked
+
+    const level = currentCategory?.levels.find(l => l.id === levelId);
+    if (!level) return;
+
+    setState(prev => ({
+      ...prev,
+      selectedLevelId: levelId,
+      currentQuestionIndex: 0,
+      score: 0,
+      selectedAnswer: null,
+      isCorrect: null,
+      gameState: 'quiz',
+      showIntro: true,
+      hintUsed: false,
+      showHint: false
+    }));
+  };
+
+  const repeatLevel = (levelId: number) => {
+    startLevel(levelId);
+  };
+
+  const startQuiz = () => {
+    setState(prev => ({ ...prev, showIntro: false }));
+  };
+
+  const handleAnswer = (answer: string) => {
+    if (state.selectedAnswer) return;
+    const isCorrect = answer === currentQuestion.correctAnswer;
+    
+    // Award coins for correct answer
+    if (isCorrect) {
+      const newProgress = {
+        ...state.progress,
+        coins: state.progress.coins + 10
+      };
+      saveProgress(newProgress);
+    }
+
+    setState(prev => ({
+      ...prev,
+      selectedAnswer: answer,
+      isCorrect,
+      score: isCorrect ? prev.score + 1 : prev.score
+    }));
+  };
+
+  const useHint = () => {
+    if (state.showHint || state.progress.coins < 20 || state.selectedAnswer) return;
+    
+    const newProgress = {
+      ...state.progress,
+      coins: state.progress.coins - 20
+    };
+    saveProgress(newProgress);
+    
+    setState(prev => ({
+      ...prev,
+      showHint: true,
+      hintUsed: true
+    }));
+  };
+
+  const nextQuestion = () => {
+    if (state.currentQuestionIndex + 1 < questions.length) {
+      setState(prev => ({
+        ...prev,
+        currentQuestionIndex: prev.currentQuestionIndex + 1,
+        selectedAnswer: null,
+        isCorrect: null,
+        showHint: false,
+        hintUsed: false
+      }));
+    } else {
+      // Finish Level
+      const scorePercentage = (state.score / questions.length) * 100;
+      const isPassed = scorePercentage >= 70;
+      
+      if (isPassed) {
+        const currentMax = state.progress.completedLevels[state.selectedCategory!] || 0;
+        if (state.selectedLevelId! > currentMax) {
+          const newProgress = {
+            ...state.progress,
+            completedLevels: {
+              ...state.progress.completedLevels,
+              [state.selectedCategory!]: state.selectedLevelId!
+            }
+          };
+          saveProgress(newProgress);
+        }
+      }
+      setState(prev => ({ ...prev, gameState: 'end' }));
+    }
+  };
+
+  const shareScore = async () => {
+    const text = `Alhamdulillah! Saya baru saja menyelesaikan level "${currentLevel?.title}" di Kuis Islami Pintar dengan skor ${state.score}/${questions.length}. Ayo uji wawasan Islammu juga!`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Kuis Islami Pintar', text, url: window.location.href });
+      } catch (e) {
+        console.error("Share failed", e);
+      }
+    } else {
+      navigator.clipboard.writeText(text);
+      setIsShared(true);
+      setTimeout(() => setIsShared(false), 2000);
+    }
+  };
+
+  const resetToPath = () => {
+    setState(prev => ({
+      ...prev,
+      gameState: 'level-path',
+      selectedLevelId: null,
+      currentQuestionIndex: 0,
+      score: 0
+    }));
+    setShowConfetti(false);
+  };
+
+  const scorePercentage = Math.round((state.score / questions.length) * 100);
+  const isExcellent = scorePercentage >= 90;
+  const isGood = scorePercentage >= 70;
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] font-sans selection:bg-emerald-100 flex flex-col">
+      <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-5">
+        <Moon className="absolute top-10 left-10 w-64 h-64 text-emerald-900 rotate-12" />
+        <Star className="absolute bottom-20 right-10 w-48 h-48 text-emerald-900 -rotate-12" />
+      </div>
+
+      <main className="relative z-10 max-w-2xl mx-auto px-4 py-12 flex-grow flex flex-col justify-center w-full">
+        <AnimatePresence mode="wait">
+          {state.gameState === 'start' && (
+            <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="text-center space-y-8">
+              <div className="inline-flex p-4 bg-emerald-100 rounded-3xl mb-4">
+                <BookOpen className="w-12 h-12 text-emerald-600" />
+              </div>
+              <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-emerald-900">Kuis Islami Pintar</h1>
+              <p className="text-lg text-slate-600 max-w-md mx-auto">Belajar sejarah, aqidah, dan fiqih dengan cara yang seru dan menantang.</p>
+              <button onClick={goToCategorySelect} className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-emerald-600 rounded-xl hover:bg-emerald-700 active:scale-95">
+                Mulai Belajar
+                <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </motion.div>
+          )}
+
+          {state.gameState === 'category-select' && (
+            <motion.div key="cat" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
+              <div className="text-center space-y-2">
+                <h2 className="text-3xl font-bold text-emerald-900">Pilih Topik</h2>
+                <p className="text-slate-500">Apa yang ingin kamu pelajari hari ini?</p>
+              </div>
+
+              <div className="flex justify-center gap-2 mb-4">
+                {[
+                  { id: 'default', label: 'Default' },
+                  { id: 'alpha', label: 'A-Z' },
+                  { id: 'levels', label: 'Level Terbanyak' }
+                ].map((sort) => (
+                  <button
+                    key={sort.id}
+                    onClick={() => setState(prev => ({ ...prev, categorySort: sort.id as any }))}
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                      state.categorySort === sort.id 
+                        ? 'bg-emerald-600 text-white shadow-md' 
+                        : 'bg-white text-slate-500 border border-slate-200 hover:border-emerald-300'
+                    }`}
+                  >
+                    {sort.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid gap-4">
+                {sortedCategories.map((cat) => {
+                  const completedCount = state.progress.completedLevels[cat.id] || 0;
+                  const totalLevels = cat.levels.length;
+                  const progressPercent = Math.round((completedCount / totalLevels) * 100);
+
+                  return (
+                    <div 
+                      key={cat.id} 
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => selectCategory(cat.id)} 
+                      onKeyDown={(e) => e.key === 'Enter' && selectCategory(cat.id)}
+                      className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 hover:border-emerald-500 transition-all text-left space-y-4 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <div className="flex items-center gap-4">
+                          <div className={`p-3 rounded-2xl ${
+                            cat.id === 'Sejarah' ? 'bg-amber-100 text-amber-600' :
+                            cat.id === 'Aqidah' ? 'bg-blue-100 text-blue-600' :
+                            cat.id === 'Fiqih' ? 'bg-emerald-100 text-emerald-600' :
+                            'bg-rose-100 text-rose-700'
+                          }`}>
+                            {cat.id === 'Sejarah' ? <History className="w-6 h-6" /> :
+                             cat.id === 'Aqidah' ? <ShieldCheck className="w-6 h-6" /> :
+                             cat.id === 'Fiqih' ? <BookOpen className="w-6 h-6" /> :
+                             <Heart className="w-6 h-6" />}
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-xl text-slate-800">{cat.title}</h3>
+                            <p className="text-sm text-slate-500">{cat.description}</p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-6 h-6 text-slate-300 group-hover:text-emerald-500" />
+                      </div>
+                      
+                      <div className="w-full space-y-1.5">
+                        <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          <span>Progress Belajar</span>
+                          <span>{progressPercent}%</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                          <motion.div 
+                            initial={{ width: 0 }}
+                            animate={{ width: `${progressPercent}%` }}
+                            className={`h-full ${
+                              progressPercent === 100 ? 'bg-emerald-500' : 'bg-emerald-400'
+                            }`}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <button onClick={() => setState(prev => ({ ...prev, gameState: 'start' }))} className="flex items-center gap-2 text-slate-500 hover:text-emerald-600 transition-colors mx-auto font-medium">
+                <ArrowLeft className="w-4 h-4" /> Kembali
+              </button>
+            </motion.div>
+          )}
+
+          {state.gameState === 'level-path' && (
+            <motion.div 
+              key="path" 
+              initial={{ opacity: 0, x: 20 }} 
+              animate={{ opacity: 1, x: 0 }} 
+              exit={{ opacity: 0, x: -20 }} 
+              className="space-y-12"
+            >
+              <div className="flex items-center justify-between">
+                <button onClick={() => setState(prev => ({ ...prev, gameState: 'category-select' }))} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                  <ArrowLeft className="w-6 h-6 text-slate-600" />
+                </button>
+                <h2 className="text-2xl font-bold text-emerald-900">{currentCategory?.title}</h2>
+                <CoinDisplay coins={state.progress.coins} />
+              </div>
+
+              <div className="flex flex-col items-center space-y-8 relative">
+                <div className="absolute top-0 bottom-0 w-1 bg-slate-200 left-1/2 -translate-x-1/2 -z-10" />
+                
+                {currentCategory?.levels.map((level, idx) => {
+                  const completedMax = state.progress.completedLevels[state.selectedCategory!] || 0;
+                  const isUnlocked = level.id <= completedMax + 1;
+                  const isCompleted = level.id <= completedMax;
+                  const offset = idx % 2 === 0 ? '-20px' : '20px';
+
+                  return (
+                    <motion.div 
+                      key={level.id} 
+                      layout
+                      initial={{ opacity: 0, y: 20, scale: 0.8 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ 
+                        delay: idx * 0.05,
+                        type: "spring",
+                        stiffness: 260,
+                        damping: 20
+                      }}
+                      style={{ x: offset }} 
+                      className="relative group"
+                    >
+                      <button
+                        onClick={() => startLevel(level.id)}
+                        disabled={!isUnlocked}
+                        className={`relative w-20 h-20 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-90 ${
+                          isCompleted ? 'bg-emerald-500 text-white hover:bg-emerald-600' :
+                          isUnlocked ? 'bg-white border-4 border-emerald-500 text-emerald-600 hover:border-emerald-600 hover:text-emerald-700' :
+                          'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        }`}
+                      >
+                        <motion.span
+                          whileHover={isUnlocked ? { rotate: 15, scale: 1.1 } : {}}
+                          className="flex items-center justify-center"
+                        >
+                          {isCompleted ? <Check className="w-8 h-8" /> :
+                           isUnlocked ? <Star className="w-8 h-8 fill-current" /> :
+                           <Lock className="w-6 h-6" />}
+                        </motion.span>
+                        
+                        <span className="absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white px-3 py-1 rounded-lg shadow-md border border-slate-100 text-xs font-bold text-slate-700 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                          {level.title}
+                        </span>
+                      </button>
+
+                      {isUnlocked && (
+                        <div className="absolute -top-2 -right-2 flex flex-col gap-1 z-20">
+                          {isCompleted && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                startLearning(level.id);
+                              }}
+                              className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-blue-600 transition-colors"
+                              title="Mode Belajar"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              repeatLevel(level.id);
+                            }}
+                            className="w-8 h-8 bg-amber-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-amber-600 transition-colors"
+                            title="Ulangi Level"
+                          >
+                            <RotateCcw className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {state.gameState === 'quiz' && (
+            <motion.div key="quiz" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8">
+              <AnimatePresence mode="wait">
+                {state.showIntro ? (
+                  <motion.div
+                    key="intro"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6"
+                  >
+                    <div className="relative w-24 h-24 mx-auto mb-6">
+                      <motion.div 
+                        initial={{ scale: 0, rotate: -180 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                        className="w-full h-full bg-emerald-100 rounded-full flex items-center justify-center"
+                      >
+                        {(() => {
+                          const iconName = currentLevel?.icon || 'Sparkles';
+                          const IconComp = {
+                            History, BookOpen, MapPin, Users, ShieldCheck, 
+                            Star, Heart, Sparkles, Droplets, Clock, Map, Lightbulb
+                          }[iconName] || Sparkles;
+                          return <IconComp className="w-12 h-12 text-emerald-600" />;
+                        })()}
+                      </motion.div>
+                      <motion.div
+                        animate={{ 
+                          scale: [1, 1.2, 1],
+                          opacity: [0.5, 1, 0.5]
+                        }}
+                        transition={{ 
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                        className="absolute inset-0 bg-emerald-400 rounded-full -z-10 blur-xl opacity-20"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <h2 className="text-3xl font-bold text-emerald-900">{currentLevel?.title}</h2>
+                      <div className="flex items-center justify-center gap-2">
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          currentLevel?.difficulty === 'Mudah' ? 'bg-emerald-100 text-emerald-700' :
+                          currentLevel?.difficulty === 'Sedang' ? 'bg-amber-100 text-amber-700' :
+                          'bg-rose-100 text-rose-700'
+                        }`}>
+                          {currentLevel?.difficulty || 'Sedang'}
+                        </span>
+                        <span className="text-slate-400">•</span>
+                        <span className="text-sm font-medium text-slate-500">{questions.length} Pertanyaan</span>
+                      </div>
+                    </div>
+                    <p className="text-slate-600 leading-relaxed">
+                      {currentLevel?.description || 'Uji wawasanmu dalam topik ini dan kumpulkan koin sebanyak-banyaknya!'}
+                    </p>
+                    <button 
+                      onClick={startQuiz}
+                      className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
+                    >
+                      Mulai Sekarang
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="questions"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="space-y-8"
+                  >
+                    <div className="space-y-2">
+                <div className="flex justify-between items-center text-sm font-medium text-slate-500">
+                  <span>{currentLevel?.title} • {state.currentQuestionIndex + 1}/{questions.length}</span>
+                  <div className="flex items-center gap-4">
+                    <CoinDisplay coins={state.progress.coins} />
+                    <span>Skor: {state.score}</span>
+                  </div>
+                </div>
+                <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                  <motion.div className="h-full bg-emerald-500" initial={{ width: 0 }} animate={{ width: `${((state.currentQuestionIndex + 1) / questions.length) * 100}%` }} />
+                </div>
+              </div>
+
+              <div className="bg-white p-8 rounded-3xl shadow-xl shadow-emerald-900/5 border border-emerald-50 relative overflow-hidden">
+                <div className="flex justify-between items-start mb-8">
+                  <h2 className="text-2xl font-bold text-slate-800 leading-snug flex-grow pr-4">{currentQuestion.question}</h2>
+                  {!state.selectedAnswer && (
+                    <button 
+                      onClick={useHint}
+                      disabled={state.showHint || state.progress.coins < 20}
+                      className={`shrink-0 p-3 rounded-2xl transition-all flex flex-col items-center gap-1 ${
+                        state.showHint ? 'bg-amber-100 text-amber-600' : 
+                        state.progress.coins >= 20 ? 'bg-amber-50 text-amber-600 hover:bg-amber-100' : 
+                        'bg-slate-50 text-slate-300'
+                      }`}
+                    >
+                      <Sparkles className={`w-5 h-5 ${state.showHint ? 'fill-current' : ''}`} />
+                      <span className="text-[10px] font-bold">20</span>
+                    </button>
+                  )}
+                </div>
+
+                <AnimatePresence>
+                  {state.showHint && !state.selectedAnswer && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: -10 }} 
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mb-6 p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 items-start"
+                    >
+                      <Sparkles className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">Petunjuk</p>
+                        <p className="text-sm text-amber-800">{currentQuestion.hint}</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="grid gap-4">
+                  {currentQuestion.options.map((option, index) => {
+                    const isSelected = state.selectedAnswer === option;
+                    const isCorrect = option === currentQuestion.correctAnswer;
+                    const showFeedback = state.selectedAnswer !== null;
+                    let buttonClass = "w-full p-4 text-left rounded-2xl border-2 transition-all duration-200 flex items-center justify-between ";
+                    if (!showFeedback) buttonClass += "border-slate-100 hover:border-emerald-200 hover:bg-emerald-50 text-slate-700";
+                    else if (isCorrect) buttonClass += "border-emerald-500 bg-emerald-50 text-emerald-700";
+                    else if (isSelected && !isCorrect) buttonClass += "border-rose-500 bg-rose-50 text-rose-700";
+                    else buttonClass += "border-slate-50 bg-slate-50 text-slate-400 opacity-60";
+
+                    return (
+                      <motion.button 
+                        key={index} 
+                        initial={false}
+                        animate={showFeedback ? (
+                          isSelected ? (isCorrect ? { scale: [1, 1.03, 1] } : { x: [0, -2, 2, -2, 2, 0] }) : 
+                          (isCorrect ? { opacity: 1 } : { opacity: 0.5 })
+                        ) : { opacity: 1 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 500,
+                          damping: 30,
+                          scale: { type: "tween", duration: 0.4, ease: "easeInOut" },
+                          x: { type: "tween", duration: 0.4, ease: "easeInOut" },
+                          opacity: { duration: 0.4 }
+                        }}
+                        whileHover={!showFeedback ? { x: 4, backgroundColor: 'rgba(16, 185, 129, 0.05)' } : {}} 
+                        whileTap={!showFeedback ? { scale: 0.98 } : {}} 
+                        onClick={() => handleAnswer(option)} 
+                        disabled={showFeedback} 
+                        className={buttonClass}
+                      >
+                        <span className="font-medium">{option}</span>
+                        <AnimatePresence>
+                          {showFeedback && isCorrect && (
+                            <motion.div 
+                              initial={{ scale: 0, opacity: 0, rotate: -45 }} 
+                              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                              className="flex items-center"
+                            >
+                              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                            </motion.div>
+                          )}
+                          {showFeedback && isSelected && !isCorrect && (
+                            <motion.div 
+                              initial={{ scale: 0, opacity: 0, rotate: 45 }} 
+                              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                              className="flex items-center"
+                            >
+                              <XCircle className="w-5 h-5 text-rose-500" />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+                <AnimatePresence>
+                  {state.selectedAnswer && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10, height: 0 }} 
+                      animate={{ opacity: 1, y: 0, height: 'auto' }} 
+                      transition={{ delay: 0.3, duration: 0.5 }}
+                      className="mt-8 pt-8 border-t border-slate-100"
+                    >
+                      <div className="bg-emerald-50 p-4 rounded-2xl flex gap-3 items-start">
+                        <Info className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                        <p className="text-sm text-emerald-800 leading-relaxed">{currentQuestion.explanation}</p>
+                      </div>
+                      <button onClick={nextQuestion} className="w-full mt-6 py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+                        {state.currentQuestionIndex + 1 === questions.length ? 'Lihat Hasil' : 'Lanjut'}
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    )}
+
+          {state.gameState === 'end' && (
+            <motion.div key="end" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-8">
+              <div className="relative inline-block">
+                <AnimatePresence>
+                  {isGood && (
+                    <motion.div 
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="absolute -top-4 -right-4 bg-yellow-400 p-2 rounded-full shadow-lg z-20"
+                    >
+                      <Sparkles className="w-6 h-6 text-white" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <div className="absolute inset-0 bg-emerald-200 blur-2xl rounded-full opacity-50" />
+                <motion.div 
+                  initial={{ rotate: -10 }}
+                  animate={{ rotate: 0 }}
+                  transition={{ type: 'spring', bounce: 0.5 }}
+                  className="relative bg-white p-8 rounded-full shadow-2xl"
+                >
+                  <Trophy className={`w-20 h-20 ${isGood ? 'text-yellow-500' : 'text-slate-300'}`} />
+                </motion.div>
+              </div>
+              <div className="space-y-4">
+                <h2 className="text-4xl font-bold text-emerald-900">
+                  {isExcellent ? 'Maa Syaa Allah!' : isGood ? 'Alhamdulillah!' : 'Terus Belajar!'}
+                </h2>
+                <div className="flex flex-col items-center">
+                  <motion.span 
+                    initial={{ scale: 0.5 }}
+                    animate={{ scale: 1 }}
+                    className="text-7xl font-black text-emerald-600"
+                  >
+                    {scorePercentage}
+                  </motion.span>
+                  <span className="text-slate-500 font-medium uppercase tracking-widest text-sm">Skor Akhir</span>
+                </div>
+                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3 max-w-xs mx-auto">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-500">Jawaban Benar:</span>
+                    <span className="font-bold text-emerald-600">{state.score}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-500">Jawaban Salah:</span>
+                    <span className="font-bold text-rose-500">{questions.length - state.score}</span>
+                  </div>
+                  <div className="pt-2 border-t border-slate-50 flex justify-between text-sm">
+                    <span className="text-slate-500 font-bold">Total Soal:</span>
+                    <span className="font-bold text-slate-700">{questions.length}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-500">Persentase:</span>
+                    <span className="font-bold text-emerald-600">{scorePercentage}%</span>
+                  </div>
+                </div>
+
+                {isGood && currentLevel?.keyTakeaways && (
+                  <div className="max-w-md mx-auto bg-emerald-50 p-6 rounded-3xl border border-emerald-100 text-left space-y-4">
+                    <div className="flex items-center gap-2 text-emerald-700">
+                      <Lightbulb className="w-5 h-5" />
+                      <h3 className="font-bold">Ringkasan Materi</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {currentLevel.keyTakeaways.map((takeaway, i) => (
+                        <li key={i} className="flex gap-2 text-sm text-emerald-800">
+                          <span className="text-emerald-400 font-bold">•</span>
+                          {takeaway}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <p className="text-slate-600">
+                  Topik: <span className="font-bold">{currentCategory?.title}</span><br />
+                  Level: <span className="font-bold">{currentLevel?.title}</span>
+                </p>
+                {!isGood && (
+                  <p className="text-rose-500 text-sm font-medium">
+                    Butuh skor minimal 70% untuk membuka level berikutnya.
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-3 max-w-xs mx-auto">
+                <button 
+                  onClick={() => {
+                    if (isGood && !showConfetti) {
+                      triggerConfetti();
+                      setShowConfetti(true);
+                    }
+                    shareScore();
+                  }} 
+                  className="inline-flex items-center justify-center px-8 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-all active:scale-95 gap-2"
+                >
+                  {isShared ? <Check className="w-5 h-5" /> : <Share2 className="w-5 h-5" />}
+                  {isShared ? 'Tersalin!' : 'Bagikan Skor'}
+                </button>
+                <button 
+                  onClick={() => {
+                    if (isGood && !showConfetti) {
+                      triggerConfetti();
+                      setShowConfetti(true);
+                    } else {
+                      resetToPath();
+                    }
+                  }} 
+                  className="inline-flex items-center justify-center px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all active:scale-95 gap-2"
+                >
+                  {isGood && !showConfetti ? <Sparkles className="w-5 h-5" /> : <RotateCcw className="w-5 h-5" />}
+                  {isGood && !showConfetti ? 'Rayakan & Lanjut' : 'Lanjut Belajar'}
+                </button>
+              </div>
+            </motion.div>
+          )}
+          {state.gameState === 'learning' && (
+            <motion.div key="learning" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8">
+              <div className="flex items-center justify-between">
+                <button onClick={resetToPath} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                  <ArrowLeft className="w-6 h-6 text-slate-600" />
+                </button>
+                <div className="text-center">
+                  <h2 className="text-xl font-bold text-emerald-900">Mode Belajar</h2>
+                  <p className="text-xs text-slate-500">{currentLevel?.title}</p>
+                </div>
+                <div className="w-10" /> {/* Spacer */}
+              </div>
+
+              <div className="space-y-6">
+                {questions.map((q, idx) => (
+                  <motion.div 
+                    key={q.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4"
+                  >
+                    <div className="flex gap-3">
+                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold shrink-0">
+                        {idx + 1}
+                      </span>
+                      <h3 className="font-bold text-slate-800">{q.question}</h3>
+                    </div>
+                    
+                    <div className="grid gap-2 pl-9">
+                      {q.options.map((opt, i) => (
+                        <div 
+                          key={i}
+                          className={`p-3 rounded-xl text-sm border ${
+                            opt === q.correctAnswer 
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700 font-medium' 
+                              : 'bg-slate-50 border-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {opt}
+                          {opt === q.correctAnswer && <Check className="inline-block ml-2 w-3 h-3" />}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pl-9 pt-4 border-t border-slate-50 space-y-3">
+                      <div className="bg-emerald-50 p-4 rounded-2xl flex gap-3 items-start">
+                        <Info className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <div className="text-xs text-emerald-800 leading-relaxed">
+                          <span className="font-bold block mb-1">Penjelasan:</span>
+                          {q.explanation}
+                        </div>
+                      </div>
+                      <div className="bg-amber-50 p-4 rounded-2xl flex gap-3 items-start">
+                        <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="text-xs text-amber-800 leading-relaxed">
+                          <span className="font-bold block mb-1">Petunjuk:</span>
+                          {q.hint}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <button 
+                onClick={resetToPath}
+                className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
+              >
+                Selesai Belajar
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Watermark */}
+      <footer className="py-8 text-center">
+        <p className="text-slate-400 text-xs font-medium tracking-widest uppercase opacity-60">
+          Created By AiDesign
+        </p>
+      </footer>
+    </div>
+  );
+}
