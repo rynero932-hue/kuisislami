@@ -302,10 +302,10 @@ export const CATEGORIES: Category[] = [
         difficulty: 'Sulit',
         icon: 'ShieldCheck',
         keyTakeaways: [
-          "Perang Badar adalah kemenangan besar pertama Islam.",
-          "Perang Uhud memberikan pelajaran tentang ketaatan.",
-          "Strategi parit (Khandaq) diusulkan oleh Salman Al-Farisi.",
-          "Fathu Makkah adalah pembebasan Makkah tanpa pertumpahan darah."
+          "Perang Badar (2 H): 313 Muslim vs 1000 Quraisy, dipimpin Nabi ﷺ vs Abu Jahl.",
+          "Perang Uhud (3 H): 700 Muslim vs 3000 Quraisy, dipimpin Nabi ﷺ vs Abu Sufyan.",
+          "Perang Khandaq (5 H): 3000 Muslim vs 10.000 Ahzab, strategi parit Salman Al-Farisi.",
+          "Fathu Makkah (8 H): 10.000 Muslim membebaskan Makkah tanpa pertumpahan darah."
         ],
         questions: [
           {
@@ -313,39 +313,39 @@ export const CATEGORIES: Category[] = [
             question: "Apa nama perang besar pertama yang dimenangkan umat Islam melawan kaum kafir Quraisy?",
             options: ["Perang Uhud", "Perang Badar", "Perang Khandaq", "Perang Tabuk"],
             correctAnswer: "Perang Badar",
-            explanation: "Perang Badar terjadi pada 17 Ramadhan tahun 2 Hijriah dan menjadi kemenangan besar pertama Islam.",
-            hint: "Terjadi di bulan Ramadhan."
+            explanation: "Perang Badar terjadi pada 17 Ramadhan 2 H. Pasukan Muslim (313 orang) dipimpin Nabi ﷺ mengalahkan 1000 Quraisy di bawah Abu Jahl.",
+            hint: "Terjadi di bulan Ramadhan tahun ke-2 Hijriah."
           },
           {
             id: 72,
             question: "Pada perang manakah umat Islam mengalami kekalahan karena pasukan pemanah meninggalkan posnya?",
             options: ["Perang Badar", "Perang Uhud", "Perang Hunain", "Perang Mu'tah"],
             correctAnswer: "Perang Uhud",
-            explanation: "Kekalahan di Perang Uhud disebabkan pasukan pemanah yang tidak taat perintah Nabi karena tergiur harta rampasan.",
-            hint: "Nama gunung di dekat Madinah."
+            explanation: "Terjadi pada Syawal 3 H. 700 Muslim dipimpin Nabi ﷺ melawan 3000 Quraisy dipimpin Abu Sufyan. Kekalahan terjadi karena ketidaktaatan pemanah.",
+            hint: "Terjadi setahun setelah Perang Badar di dekat gunung Uhud."
           },
           {
             id: 73,
             question: `Apa nama strategi parit yang digunakan umat Islam dalam Perang Ahzab atas usulan Salman Al-Farisi ${RA}?`,
             options: ["Badar", "Uhud", "Khandaq", "Khaibar"],
             correctAnswer: "Khandaq",
-            explanation: "Khandaq berarti parit, strategi ini berhasil menahan kepungan pasukan sekutu (Ahzab) di Madinah.",
-            hint: "Strategi menggali lubang besar di sekeliling kota."
+            explanation: "Terjadi pada Syawal 5 H. 3000 Muslim dipimpin Nabi ﷺ bertahan dari 10.000 pasukan Ahzab (Sekutu) dipimpin Abu Sufyan dengan parit raksasa.",
+            hint: "Dikenal juga sebagai Perang Ahzab (Sekutu)."
           },
           {
             id: 74,
             question: "Peristiwa pembebasan kota Makkah tanpa pertumpahan darah pada tahun 8 Hijriah disebut...",
             options: ["Hijrah", "Isra Mi'raj", "Fathu Makkah", "Haji Wada"],
             correctAnswer: "Fathu Makkah",
-            explanation: "Fathu Makkah adalah kemenangan gemilang di mana Rasulullah memaafkan penduduk Makkah yang dulu memusuhinya.",
-            hint: "Berarti pembukaan atau pembebasan Makkah."
+            explanation: "Terjadi pada Ramadhan 8 H. Nabi ﷺ memimpin 10.000 pasukan Muslim memasuki Makkah. Abu Sufyan menyerah dan masuk Islam.",
+            hint: "Kemenangan mutlak yang mengakhiri permusuhan Quraisy."
           },
           {
             id: 75,
             question: "Siapakah panglima perang yang dijuluki 'Pedang Allah yang Terhunus' (Saifullah Al-Maslul)?",
             options: [`Khalid bin Walid ${RA}`, `Hamzah bin Abdul Muthalib ${RA}`, `Sa'ad bin Abi Waqqas ${RA}`, `Zaid bin Haritsah ${RA}`],
             correctAnswer: `Khalid bin Walid ${RA}`,
-            explanation: `Khalid bin Walid ${RA} adalah panglima jenius yang tidak pernah kalah dalam ratusan pertempuran.`,
+            explanation: `Khalid bin Walid ${RA} adalah panglima jenius yang memimpin kemenangan di Mu'tah (8 H) dan Yarmuk, tidak pernah kalah dalam ratusan laga.`,
             hint: "Panglima yang masuk Islam setelah Perjanjian Hudaibiyah."
           },
           {
@@ -353,16 +353,54 @@ export const CATEGORIES: Category[] = [
             question: "Perjanjian damai antara umat Islam dan kaum Quraisy yang terjadi sebelum Fathu Makkah adalah...",
             options: ["Perjanjian Aqabah", "Perjanjian Hudaibiyah", "Piagam Madinah", "Perjanjian Giza"],
             correctAnswer: "Perjanjian Hudaibiyah",
-            explanation: "Meskipun awalnya terlihat merugikan, Perjanjian Hudaibiyah menjadi pembuka jalan bagi kemenangan Islam.",
-            hint: "Nama tempat di dekat Makkah."
+            explanation: "Terjadi pada Dzulqa'dah 6 H antara Nabi ﷺ dan Suhail bin Amr (wakil Quraisy). Menjadi pintu pembuka kemenangan Fathu Makkah.",
+            hint: "Gencatan senjata selama 10 tahun yang dilanggar Quraisy."
           },
           {
             id: 77,
             question: "Berapa jumlah pasukan muslim dalam Perang Badar yang berhasil mengalahkan 1000 pasukan Quraisy?",
             options: ["313 orang", "1000 orang", "3000 orang", "10.000 orang"],
             correctAnswer: "313 orang",
-            explanation: "Dengan pertolongan Allah, 313 pasukan muslim berhasil mengalahkan pasukan Quraisy yang berjumlah tiga kali lipat.",
-            hint: "Jumlah yang sangat sedikit dibandingkan musuh."
+            explanation: "Pada 17 Ramadhan 2 H, 313 Muslim (dipimpin Nabi ﷺ) mengalahkan 1000 Quraisy (dipimpin Abu Jahl). 14 Muslim syahid, 70 Quraisy tewas.",
+            hint: "Jumlah yang sangat sedikit namun menang dengan pertolongan Allah."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Tafsir Ayat Sejarah',
+        description: 'Mendalami makna ayat-ayat Al-Qur\'an yang berkaitan dengan peristiwa besar dalam sejarah Islam.',
+        difficulty: 'Sulit',
+        icon: 'Map',
+        keyTakeaways: [
+          "Surah Al-Fil menceritakan tentang kegagalan pasukan bergajah Abrahah.",
+          "Surah Al-Kautsar turun untuk menghibur Nabi saat putra beliau wafat.",
+          "Surah An-Nasr mengisyaratkan kemenangan mutlak Islam (Fathu Makkah)."
+        ],
+        questions: [
+          {
+            id: 78,
+            question: "Surah apakah yang menceritakan tentang peristiwa penyerangan Ka'bah oleh pasukan bergajah Abrahah?",
+            options: ["Al-Fil", "Al-Quraysh", "Al-Lahab", "Al-Humazah"],
+            correctAnswer: "Al-Fil",
+            explanation: "Surah Al-Fil (Gajah) mengisahkan bagaimana Allah menghancurkan pasukan Abrahah yang ingin merobohkan Ka'bah.",
+            hint: "Nama surah ini berarti 'Gajah'."
+          },
+          {
+            id: 79,
+            question: "Surah Al-Kautsar diturunkan Allah untuk menghibur Nabi Muhammad ﷺ ketika beliau diejek karena...",
+            options: ["Kalah perang", "Putra beliau wafat", "Miskin", "Tidak punya pengikut"],
+            correctAnswer: "Putra beliau wafat",
+            explanation: "Kaum kafir mengejek Nabi 'abtar' (terputus keturunannya) saat putra beliau wafat, lalu Allah menurunkan Al-Kautsar sebagai penghiburan.",
+            hint: "Berkaitan dengan keturunan atau anak laki-laki."
+          },
+          {
+            id: 80,
+            question: "Surah yang mengisyaratkan tentang kemenangan besar umat Islam (Fathu Makkah) dan dekatnya ajal Nabi adalah...",
+            options: ["An-Nasr", "Al-Fath", "Al-Ikhlas", "Al-Kafirun"],
+            correctAnswer: "An-Nasr",
+            explanation: "Surah An-Nasr menceritakan tentang datangnya pertolongan Allah dan kemenangan, serta perintah bertasbih karena tugas risalah hampir selesai.",
+            hint: "Nama surah ini berarti 'Pertolongan'."
           }
         ]
       }
@@ -819,6 +857,84 @@ export const CATEGORIES: Category[] = [
             hint: "Menjaga kualitas ibadah."
           }
         ]
+      },
+      {
+        id: 5,
+        title: 'Malaikat & Tugasnya',
+        description: 'Mengenal lebih dekat para malaikat Allah dan tugas-tugas yang mereka emban.',
+        difficulty: 'Sedang',
+        icon: 'ShieldCheck',
+        keyTakeaways: [
+          "Malaikat diciptakan dari cahaya (nur).",
+          "Malaikat tidak memiliki hawa nafsu dan selalu taat.",
+          "Jibril adalah pemimpin para malaikat.",
+          "Setiap manusia didampingi malaikat pencatat amal."
+        ],
+        questions: [
+          {
+            id: 201,
+            question: "Malaikat manakah yang bertugas menyampaikan wahyu kepada para Nabi?",
+            options: ["Mikail", "Jibril", "Israfil", "Izrail"],
+            correctAnswer: "Jibril",
+            explanation: "Malaikat Jibril adalah penyampai wahyu Allah kepada para Nabi and Rasul.",
+            hint: "Malaikat yang menemani Nabi saat Isra Mi'raj."
+          },
+          {
+            id: 202,
+            question: "Malaikat Mikail memiliki tugas utama untuk...",
+            options: ["Mencabut nyawa", "Meniup sangkakala", "Membagi rezeki dan mengatur hujan", "Menjaga pintu surga"],
+            correctAnswer: "Membagi rezeki dan mengatur hujan",
+            explanation: "Malaikat Mikail ditugaskan Allah untuk mengatur pembagian rezeki dan fenomena alam seperti hujan.",
+            hint: "Berkaitan dengan kesejahteraan makhluk."
+          },
+          {
+            id: 203,
+            question: "Siapakah nama malaikat yang bertugas menjaga pintu Neraka?",
+            options: ["Ridwan", "Malik", "Munkar", "Nakir"],
+            correctAnswer: "Malik",
+            explanation: "Malaikat Malik adalah penjaga neraka yang memiliki karakter tegas dan keras.",
+            hint: "Namanya terdiri dari 5 huruf."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Kitab-Kitab Allah',
+        description: 'Mempelajari kitab-kitab suci yang diturunkan Allah kepada para Rasul-Nya.',
+        difficulty: 'Sedang',
+        icon: 'BookOpen',
+        keyTakeaways: [
+          "Ada 4 kitab utama yang wajib diyakini.",
+          "Taurat diturunkan kepada Nabi Musa AS.",
+          "Zabur diturunkan kepada Nabi Daud AS.",
+          "Al-Qur'an adalah kitab penyempurna seluruh kitab sebelumnya."
+        ],
+        questions: [
+          {
+            id: 204,
+            question: "Kitab Zabur diturunkan Allah kepada Nabi...",
+            options: ["Musa AS", "Isa AS", "Daud AS", "Ibrahim AS"],
+            correctAnswer: "Daud AS",
+            explanation: "Kitab Zabur berisi puji-pujian dan doa yang diturunkan kepada Nabi Daud AS.",
+            hint: "Nabi yang memiliki suara sangat merdu."
+          },
+          {
+            id: 205,
+            question: "Apa bahasa asli dari kitab Taurat yang diturunkan kepada Nabi Musa AS?",
+            options: ["Arab", "Ibrani", "Suryani", "Yunani"],
+            correctAnswer: "Ibrani",
+            explanation: "Kitab Taurat diturunkan dalam bahasa Ibrani untuk kaum Bani Israil.",
+            hint: "Bahasa kuno kaum Bani Israil."
+          },
+          {
+            id: 206,
+            question: "Al-Qur'an diturunkan secara berangsur-angsur selama kurang lebih...",
+            options: ["10 tahun", "23 tahun", "30 tahun", "40 tahun"],
+            correctAnswer: "23 tahun",
+            explanation: "Al-Qur'an turun selama 22 tahun 2 bulan 22 hari, atau sering dibulatkan menjadi 23 tahun.",
+            hint: "Masa dakwah Nabi Muhammad ﷺ."
+          }
+        ]
       }
     ]
   },
@@ -965,6 +1081,162 @@ export const CATEGORIES: Category[] = [
             correctAnswer: "Salam",
             explanation: "Shalat diakhiri dengan mengucapkan salam sambil menoleh ke kanan dan ke kiri.",
             hint: "Menoleh ke kanan dan kiri."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Puasa Ramadhan',
+        description: 'Mendalami hukum, rukun, dan hal-hal yang membatalkan puasa.',
+        difficulty: 'Sedang',
+        icon: 'Star',
+        keyTakeaways: [
+          "Niat adalah rukun utama puasa.",
+          "Menahan diri dari fajar hingga maghrib.",
+          "Muntah dengan sengaja membatalkan puasa.",
+          "Makan dan minum karena lupa tidak membatalkan puasa."
+        ],
+        questions: [
+          {
+            id: 207,
+            question: "Kapan waktu dimulainya menahan diri (imsak) dalam berpuasa?",
+            options: ["Saat matahari terbit", "Saat terbit fajar shadiq (waktu Subuh)", "Saat jam 6 pagi", "Saat matahari di tengah langit"],
+            correctAnswer: "Saat terbit fajar shadiq (waktu Subuh)",
+            explanation: "Puasa dimulai sejak terbit fajar shadiq hingga terbenamnya matahari.",
+            hint: "Bersamaan dengan masuknya waktu shalat Subuh."
+          },
+          {
+            id: 208,
+            question: "Manakah di bawah ini yang membatalkan puasa?",
+            options: ["Mimpi basah di siang hari", "Muntah dengan sengaja", "Mandi di siang hari", "Memakai parfum"],
+            correctAnswer: "Muntah dengan sengaja",
+            explanation: "Muntah dengan sengaja adalah salah satu hal yang membatalkan puasa, sedangkan muntah yang tidak disengaja tidak membatalkan.",
+            hint: "Sesuatu yang dilakukan dengan paksaan sendiri."
+          },
+          {
+            id: 209,
+            question: "Apa hukumnya jika seseorang makan di siang hari Ramadhan karena benar-benar lupa?",
+            options: ["Puasanya batal dan harus qadha", "Puasanya tetap sah dan harus dilanjutkan", "Harus membayar denda (fidyah)", "Harus berpuasa 2 bulan berturut-turut"],
+            correctAnswer: "Puasanya tetap sah dan harus dilanjutkan",
+            explanation: "Makan atau minum karena lupa adalah rezeki dari Allah dan tidak membatalkan puasa.",
+            hint: "Allah Maha Pengampun atas kelupaan hamba-Nya."
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Zakat & Sedekah',
+        description: 'Mempelajari kewajiban zakat fitrah, zakat mal, dan keutamaan sedekah.',
+        difficulty: 'Sedang',
+        icon: 'Heart',
+        keyTakeaways: [
+          "Zakat Fitrah wajib bagi setiap Muslim di bulan Ramadhan.",
+          "Zakat Mal wajib jika harta mencapai nisab dan haul.",
+          "Sedekah adalah amalan sunnah yang sangat luas maknanya.",
+          "Tangan di atas lebih baik daripada tangan di bawah."
+        ],
+        questions: [
+          {
+            id: 210,
+            question: "Berapa ukuran Zakat Fitrah yang harus dikeluarkan per jiwa?",
+            options: ["1 mud", "1 sha' (sekitar 2.5 - 3 kg beras)", "5 kg beras", "10 kg beras"],
+            correctAnswer: "1 sha' (sekitar 2.5 - 3 kg beras)",
+            explanation: "Ukuran zakat fitrah adalah 1 sha' makanan pokok daerah setempat.",
+            hint: "Ukuran standar yang digunakan sejak zaman Nabi."
+          },
+          {
+            id: 211,
+            question: "Apa syarat waktu (haul) untuk zakat mal (harta)?",
+            options: ["Dimiliki selama 6 bulan", "Dimiliki selama 1 tahun hijriah", "Dimiliki selama 2 tahun", "Tidak ada syarat waktu"],
+            correctAnswer: "Dimiliki selama 1 tahun hijriah",
+            explanation: "Zakat mal wajib dikeluarkan jika harta tersebut telah dimiliki selama satu tahun penuh.",
+            hint: "Satu putaran tahun."
+          },
+          {
+            id: 212,
+            question: "Siapakah golongan 'Gharimin' dalam penerima zakat?",
+            options: ["Orang yang sedang dalam perjalanan", "Orang yang terlilit hutang untuk kebaikan", "Orang yang baru masuk Islam", "Orang yang tidak punya pekerjaan"],
+            correctAnswer: "Orang yang terlilit hutang untuk kebaikan",
+            explanation: "Gharimin adalah orang yang memiliki hutang dan kesulitan melunasinya.",
+            hint: "Berkaitan dengan beban hutang."
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Haji & Umrah',
+        description: 'Mengenal rukun, wajib, dan tata cara ibadah haji ke Baitullah.',
+        difficulty: 'Sulit',
+        icon: 'MapPin',
+        keyTakeaways: [
+          "Haji adalah rukun Islam kelima.",
+          "Wukuf di Arafah adalah inti ibadah haji.",
+          "Ihram dimulai dari Miqat.",
+          "Umrah bisa dilakukan kapan saja, haji hanya di bulan Dzulhijjah."
+        ],
+        questions: [
+          {
+            id: 213,
+            question: "Apa perbedaan utama antara rukun haji dan wajib haji?",
+            options: ["Tidak ada perbedaan", "Rukun jika ditinggalkan tidak sah, wajib jika ditinggalkan sah tapi bayar dam", "Wajib lebih penting dari rukun", "Rukun boleh diganti dengan uang"],
+            correctAnswer: "Rukun jika ditinggalkan tidak sah, wajib jika ditinggalkan sah tapi bayar dam",
+            explanation: "Rukun haji tidak bisa diganti dengan denda (dam), sedangkan wajib haji bisa diganti dengan dam jika terpaksa ditinggalkan.",
+            hint: "Berkaitan dengan keabsahan ibadah."
+          },
+          {
+            id: 214,
+            question: "Tempat dimulainya niat ihram dan memakai pakaian ihram disebut...",
+            options: ["Wukuf", "Miqat", "Tahallul", "Sa'i"],
+            correctAnswer: "Miqat",
+            explanation: "Miqat adalah batas waktu atau tempat yang ditetapkan untuk memulai ibadah haji atau umrah.",
+            hint: "Batas awal memulai ihram."
+          },
+          {
+            id: 215,
+            question: "Mencukur atau memotong rambut sebagai tanda selesainya rangkaian ibadah haji disebut...",
+            options: ["Thawaf", "Sa'i", "Tahallul", "Mabit"],
+            correctAnswer: "Tahallul",
+            explanation: "Tahallul secara bahasa berarti menjadi halal, menandakan selesainya larangan-larangan ihram.",
+            hint: "Identik dengan memotong rambut."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Shalat Sunnah',
+        description: 'Mempelajari berbagai shalat sunnah yang dianjurkan untuk menambah pahala.',
+        difficulty: 'Sedang',
+        icon: 'Sparkles',
+        keyTakeaways: [
+          "Shalat Rawatib mengiringi shalat fardhu.",
+          "Shalat Tahajjud dilakukan di sepertiga malam terakhir.",
+          "Shalat Dhuha dilakukan saat matahari naik.",
+          "Shalat Witir adalah penutup shalat malam."
+        ],
+        questions: [
+          {
+            id: 216,
+            question: "Shalat sunnah yang dikerjakan sebelum atau sesudah shalat fardhu disebut...",
+            options: ["Shalat Tahajjud", "Shalat Rawatib", "Shalat Istikharah", "Shalat Gerhana"],
+            correctAnswer: "Shalat Rawatib",
+            explanation: "Shalat Rawatib berfungsi sebagai penyempurna kekurangan dalam shalat fardhu.",
+            hint: "Shalat yang 'mengiringi'."
+          },
+          {
+            id: 217,
+            question: "Kapan waktu paling utama untuk melaksanakan shalat Tahajjud?",
+            options: ["Setelah shalat Isya", "Sebelum tidur", "Sepertiga malam terakhir", "Setelah shalat Subuh"],
+            correctAnswer: "Sepertiga malam terakhir",
+            explanation: "Tahajjud adalah shalat malam yang dilakukan setelah bangun tidur di waktu sepertiga malam terakhir.",
+            hint: "Waktu mustajab sebelum fajar."
+          },
+          {
+            id: 218,
+            question: "Shalat sunnah yang dilakukan untuk meminta petunjuk dalam memilih suatu perkara disebut...",
+            options: ["Shalat Hajat", "Shalat Istikharah", "Shalat Tasbih", "Shalat Taubat"],
+            correctAnswer: "Shalat Istikharah",
+            explanation: "Istikharah dilakukan saat seorang Muslim merasa ragu dalam menentukan pilihan.",
+            hint: "Shalat meminta pilihan terbaik."
           }
         ]
       }
@@ -1114,6 +1386,385 @@ export const CATEGORIES: Category[] = [
             correctAnswer: "Dilarang",
             explanation: "Islam melarang memanggil orang lain dengan julukan atau gelar yang buruk.",
             hint: "Tidak boleh menghina."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Adab kepada Guru',
+        description: 'Mempelajari cara menghormati dan memuliakan guru sebagai pewaris ilmu.',
+        difficulty: 'Mudah',
+        icon: 'BookOpen',
+        keyTakeaways: [
+          "Guru adalah orang tua kita di sekolah.",
+          "Mendengarkan penjelasan guru dengan tenang.",
+          "Mendoakan kebaikan untuk guru.",
+          "Adab lebih utama daripada ilmu."
+        ],
+        questions: [
+          {
+            id: 219,
+            question: "Bagaimana sikap yang benar saat guru sedang menjelaskan pelajaran?",
+            options: ["Mengobrol dengan teman", "Mendengarkan dengan seksama dan tenang", "Bermain HP", "Tidur di kelas"],
+            correctAnswer: "Mendengarkan dengan seksama dan tenang",
+            explanation: "Menyimak penjelasan guru adalah bentuk penghormatan dan syarat agar ilmu mudah diserap.",
+            hint: "Fokus pada apa yang disampaikan."
+          },
+          {
+            id: 220,
+            question: "Apa yang harus kita lakukan jika ingin bertanya kepada guru saat di kelas?",
+            options: ["Berteriak langsung", "Mengangkat tangan dengan sopan", "Melempar kertas", "Menunggu guru keluar"],
+            correctAnswer: "Mengangkat tangan dengan sopan",
+            explanation: "Meminta izin sebelum bertanya menunjukkan adab yang baik dalam menuntut ilmu.",
+            hint: "Gunakan isyarat tangan yang santun."
+          },
+          {
+            id: 221,
+            question: "Mengapa kita harus mendoakan guru-guru kita?",
+            options: ["Agar nilai kita bagus", "Sebagai bentuk terima kasih atas ilmu yang diberikan", "Agar guru tidak marah", "Hanya karena disuruh"],
+            correctAnswer: "Sebagai bentuk terima kasih atas ilmu yang diberikan",
+            explanation: "Guru telah berjasa membimbing kita, maka mendoakan mereka adalah bentuk balas budi yang mulia.",
+            hint: "Ilmu adalah hadiah yang tak ternilai."
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Adab Makan & Minum',
+        description: 'Mengenal tuntunan Rasulullah ﷺ dalam hal makan dan minum agar berkah.',
+        difficulty: 'Mudah',
+        icon: 'Droplets',
+        keyTakeaways: [
+          "Membaca Basmalah sebelum makan.",
+          "Menggunakan tangan kanan.",
+          "Makan sambil duduk.",
+          "Tidak mencela makanan."
+        ],
+        questions: [
+          {
+            id: 222,
+            question: "Tangan manakah yang digunakan untuk makan dan minum sesuai sunnah?",
+            options: ["Tangan kiri", "Tangan kanan", "Kedua tangan", "Bebas"],
+            correctAnswer: "Tangan kanan",
+            explanation: "Rasulullah ﷺ memerintahkan umatnya makan dengan tangan kanan karena setan makan dengan tangan kiri.",
+            hint: "Tangan yang digunakan untuk hal-hal baik."
+          },
+          {
+            id: 223,
+            question: "Apa yang harus kita lakukan jika makanan yang disajikan tidak kita sukai?",
+            options: ["Mencelanya", "Membuangnya", "Meninggalkannya tanpa mencela", "Memaksa makan sambil marah"],
+            correctAnswer: "Meninggalkannya tanpa mencela",
+            explanation: "Rasulullah ﷺ tidak pernah mencela makanan; jika suka beliau makan, jika tidak beliau tinggalkan.",
+            hint: "Menghargai rezeki Allah."
+          },
+          {
+            id: 224,
+            question: "Bagaimana posisi tubuh yang paling dianjurkan saat minum?",
+            options: ["Sambil berdiri", "Sambil berlari", "Sambil duduk", "Sambil berbaring"],
+            correctAnswer: "Sambil duduk",
+            explanation: "Minum sambil duduk lebih sehat dan sesuai dengan adab yang diajarkan Nabi.",
+            hint: "Posisi yang tenang."
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Adab Tidur & Bangun',
+        description: 'Mempelajari kebiasaan baik sebelum tidur dan setelah bangun sesuai sunnah.',
+        difficulty: 'Mudah',
+        icon: 'Clock',
+        keyTakeaways: [
+          "Berwudhu sebelum tidur.",
+          "Membaca doa dan ayat kursi.",
+          "Posisi miring ke kanan.",
+          "Bersyukur saat bangun tidur."
+        ],
+        questions: [
+          {
+            id: 225,
+            question: "Posisi tidur manakah yang paling dianjurkan dalam Islam?",
+            options: ["Tengkurap", "Terlentang", "Miring ke kanan", "Miring ke kiri"],
+            correctAnswer: "Miring ke kanan",
+            explanation: "Tidur miring ke kanan adalah posisi tidur Rasulullah ﷺ yang juga bermanfaat bagi kesehatan jantung.",
+            hint: "Menghadap ke arah lambung kanan."
+          },
+          {
+            id: 226,
+            question: "Apa yang sebaiknya kita lakukan segera setelah bangun tidur?",
+            options: ["Langsung bermain gadget", "Membaca doa bangun tidur dan bersyukur", "Mandi air dingin", "Makan berat"],
+            correctAnswer: "Membaca doa bangun tidur dan bersyukur",
+            explanation: "Membaca doa bangun tidur adalah bentuk syukur karena Allah telah menghidupkan kita kembali.",
+            hint: "Mengingat Allah di awal hari."
+          },
+          {
+            id: 227,
+            question: "Tidur dengan posisi tengkurap hukumnya adalah...",
+            options: ["Sangat dianjurkan", "Boleh-boleh saja", "Dibenci oleh Allah (Makruh/Dilarang)", "Wajib"],
+            correctAnswer: "Dibenci oleh Allah (Makruh/Dilarang)",
+            explanation: "Nabi memberitahu bahwa posisi tengkurap adalah posisi tidurnya penghuni neraka dan dibenci Allah.",
+            hint: "Posisi perut di bawah."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Akhlak Lingkungan',
+        description: 'Mempelajari tanggung jawab Muslim dalam menjaga alam dan hewan.',
+        difficulty: 'Mudah',
+        icon: 'Map',
+        keyTakeaways: [
+          "Manusia adalah khalifah di bumi.",
+          "Dilarang merusak tanaman tanpa alasan.",
+          "Berbuat baik kepada hewan.",
+          "Menjaga kebersihan adalah bagian dari iman."
+        ],
+        questions: [
+          {
+            id: 228,
+            question: "Apa hukum membuang sampah sembarangan di tempat umum?",
+            options: ["Boleh jika tidak ada tong sampah", "Dilarang karena mengganggu orang lain dan merusak alam", "Sunnah", "Mubah"],
+            correctAnswer: "Dilarang karena mengganggu orang lain dan merusak alam",
+            explanation: "Menjaga kebersihan dan tidak mengganggu jalan adalah bagian dari cabang keimanan.",
+            hint: "Kebersihan sebagian dari iman."
+          },
+          {
+            id: 229,
+            question: "Bagaimana sikap kita terhadap hewan yang sedang kelaparan?",
+            options: ["Mengusirnya", "Memberinya makan dan minum", "Menakut-nakutinya", "Membiarkannya saja"],
+            correctAnswer: "Memberinya makan dan minum",
+            explanation: "Berbuat baik kepada setiap makhluk bernyawa akan mendapatkan pahala dari Allah.",
+            hint: "Kasih sayang kepada sesama makhluk."
+          },
+          {
+            id: 230,
+            question: "Menanam pohon dalam Islam bisa bernilai sedekah jika...",
+            options: ["Pohonnya berbuah lebat", "Buah atau oksigennya dimanfaatkan makhluk hidup", "Pohonnya sangat mahal", "Ditanam di depan rumah"],
+            correctAnswer: "Buah atau oksigennya dimanfaatkan makhluk hidup",
+            explanation: "Setiap tanaman yang dimakan burung, manusia, atau hewan akan menjadi sedekah bagi penanamnya.",
+            hint: "Manfaat bagi orang lain/makhluk lain."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'Muamalah',
+    title: 'Fiqih Muamalah',
+    description: 'Aturan Islam dalam bertransaksi, berbisnis, dan berinteraksi sosial secara adil dan berkah.',
+    levels: [
+      {
+        id: 1,
+        title: 'Dasar Jual Beli',
+        description: 'Mengenal rukun dan syarat sah dalam perdagangan Islam.',
+        difficulty: 'Mudah',
+        icon: 'BookOpen',
+        keyTakeaways: [
+          "Jual beli harus didasari keridhaan kedua belah pihak.",
+          "Rukun jual beli meliputi penjual, pembeli, barang, harga, dan ijab qabul.",
+          "Dilarang menjual barang yang tidak dimiliki atau tidak jelas."
+        ],
+        questions: [
+          {
+            id: 1,
+            question: "Apa syarat utama dalam transaksi jual beli menurut Islam?",
+            options: ["Saling ridha", "Mendapat untung besar", "Dilakukan di pasar", "Ada saksi"],
+            correctAnswer: "Saling ridha",
+            explanation: "Sebagaimana dalam Al-Qur'an, jual beli harus didasari rasa suka sama suka (antaradin minkum).",
+            hint: "Berhubungan dengan kerelaan hati."
+          },
+          {
+            id: 2,
+            question: "Manakah yang termasuk rukun jual beli?",
+            options: ["Iklan", "Diskon", "Ijab Qabul", "Garansi"],
+            correctAnswer: "Ijab Qabul",
+            explanation: "Ijab Qabul adalah pernyataan serah terima antara penjual dan pembeli.",
+            hint: "Pernyataan kesepakatan."
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Larangan Transaksi',
+        description: 'Memahami hal-hal yang diharamkan dalam transaksi seperti Riba.',
+        difficulty: 'Sedang',
+        icon: 'ShieldCheck',
+        keyTakeaways: [
+          "Riba adalah tambahan yang diharamkan dalam pinjam-meminjam.",
+          "Gharar adalah ketidakpastian yang merugikan salah satu pihak.",
+          "Maysir adalah segala bentuk perjudian."
+        ],
+        questions: [
+          {
+            id: 3,
+            question: "Apa yang dimaksud dengan Riba?",
+            options: ["Keuntungan dagang", "Tambahan pada pokok hutang", "Zakat harta", "Hadiah"],
+            correctAnswer: "Tambahan pada pokok hutang",
+            explanation: "Riba adalah tambahan yang disyaratkan dalam transaksi hutang piutang atau pertukaran barang ribawi tertentu.",
+            hint: "Bunga yang memberatkan."
+          },
+          {
+            id: 4,
+            question: "Apa itu Gharar dalam muamalah?",
+            options: ["Kejujuran", "Ketidakpastian/Penipuan", "Keadilan", "Kerjasama"],
+            correctAnswer: "Ketidakpastian/Penipuan",
+            explanation: "Gharar adalah transaksi yang mengandung unsur ketidakjelasan atau spekulasi yang merugikan.",
+            hint: "Sesuatu yang tidak jelas."
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Hutang Piutang',
+        description: 'Mempelajari adab dan aturan dalam meminjam dan memberi pinjaman.',
+        difficulty: 'Sedang',
+        icon: 'Users',
+        keyTakeaways: [
+          "Hutang wajib dilunasi.",
+          "Dianjurkan mencatat transaksi hutang.",
+          "Memberi tangguh kepada yang kesulitan berpahala besar.",
+          "Niatkan membayar saat meminjam."
+        ],
+        questions: [
+          {
+            id: 231,
+            question: "Apa hukum asal mencatat transaksi hutang piutang dalam Islam?",
+            options: ["Haram", "Makruh", "Sangat dianjurkan (Perintah dalam QS. Al-Baqarah: 282)", "Dilarang"],
+            correctAnswer: "Sangat dianjurkan (Perintah dalam QS. Al-Baqarah: 282)",
+            explanation: "Mencatat hutang bertujuan untuk menghindari perselisihan dan lupa di masa depan.",
+            hint: "Terdapat dalam ayat terpanjang di Al-Qur'an."
+          },
+          {
+            id: 232,
+            question: "Bagaimana sikap yang baik bagi pemberi pinjaman jika peminjam benar-benar kesulitan?",
+            options: ["Menagih dengan paksa", "Memberi tambahan waktu atau menyedekahkannya", "Melaporkan ke polisi", "Menyita seluruh hartanya"],
+            correctAnswer: "Memberi tambahan waktu atau menyedekahkannya",
+            explanation: "Memberi kelonggaran kepada orang yang kesulitan membayar hutang adalah amalan yang sangat dicintai Allah.",
+            hint: "Sifat pemurah dan penyabar."
+          },
+          {
+            id: 233,
+            question: "Apa bahaya bagi orang yang sengaja tidak mau membayar hutang padahal mampu?",
+            options: ["Tidak ada bahaya", "Dosanya tidak diampuni meski mati syahid", "Hanya urusan dunia", "Hanya perlu minta maaf"],
+            correctAnswer: "Dosanya tidak diampuni meski mati syahid",
+            explanation: "Hutang adalah urusan antar manusia yang harus diselesaikan; bahkan syuhada pun tertahan karena hutang.",
+            hint: "Beban yang dibawa sampai akhirat."
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Kerjasama Bisnis',
+        description: 'Mengenal konsep Syirkah dan Mudharabah dalam bagi hasil usaha.',
+        difficulty: 'Sulit',
+        icon: 'Users',
+        keyTakeaways: [
+          "Syirkah adalah kerjasama modal dan kerja.",
+          "Mudharabah adalah kerjasama pemilik modal dan pengelola.",
+          "Pembagian keuntungan harus disepakati di awal.",
+          "Kerugian ditanggung sesuai porsi modal."
+        ],
+        questions: [
+          {
+            id: 234,
+            question: "Kerjasama bisnis di mana satu pihak memberi modal dan pihak lain mengelola disebut...",
+            options: ["Murabahah", "Mudharabah", "Wadiah", "Rahn"],
+            correctAnswer: "Mudharabah",
+            explanation: "Mudharabah adalah akad bagi hasil di mana pemilik modal (shahibul mal) mempercayakan modalnya kepada pengelola (mudharib).",
+            hint: "Akad kepercayaan bagi hasil."
+          },
+          {
+            id: 235,
+            question: "Dalam kerjasama Syirkah, bagaimana pembagian keuntungan ditentukan?",
+            options: ["Sesuai keinginan pengelola", "Sesuai kesepakatan di awal akad", "Dibagi rata tanpa melihat modal", "Tergantung siapa yang paling rajin"],
+            correctAnswer: "Sesuai kesepakatan di awal akad",
+            explanation: "Nisbah bagi hasil harus jelas dan disepakati oleh semua pihak saat memulai kerjasama.",
+            hint: "Prinsip kejelasan dan keridhaan."
+          },
+          {
+            id: 236,
+            question: "Apa syarat utama agar kerjasama bisnis berkah menurut hadits qudsi?",
+            options: ["Modalnya sangat besar", "Kantornya mewah", "Saling jujur dan tidak berkhianat", "Punya banyak karyawan"],
+            correctAnswer: "Saling jujur dan tidak berkhianat",
+            explanation: "Allah menjadi pihak ketiga yang memberkahi dua orang yang bekerjasama selama mereka tidak saling mengkhianati.",
+            hint: "Integritas dalam berpartner."
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Sewa Menyewa (Ijarah)',
+        description: 'Memahami aturan Islam dalam menyewa jasa atau barang.',
+        difficulty: 'Sedang',
+        icon: 'Clock',
+        keyTakeaways: [
+          "Manfaat barang harus jelas.",
+          "Harga sewa harus disepakati.",
+          "Waktu sewa harus ditentukan.",
+          "Upah pekerja harus dibayar tepat waktu."
+        ],
+        questions: [
+          {
+            id: 237,
+            question: "Kapan sebaiknya upah seorang pekerja dibayarkan menurut tuntunan Nabi?",
+            options: ["Setelah satu bulan", "Sebelum keringatnya kering (segera setelah selesai)", "Saat dia meminta", "Tergantung mood majikan"],
+            correctAnswer: "Sebelum keringatnya kering (segera setelah selesai)",
+            explanation: "Menyegerakan pembayaran upah adalah bentuk keadilan dan penghargaan terhadap tenaga pekerja.",
+            hint: "Segera setelah tugas selesai."
+          },
+          {
+            id: 238,
+            question: "Apa yang dimaksud dengan akad Ijarah?",
+            options: ["Jual beli barang", "Sewa menyewa manfaat barang atau jasa", "Pinjam meminjam uang", "Titipan barang"],
+            correctAnswer: "Sewa menyewa manfaat barang atau jasa",
+            explanation: "Ijarah adalah transaksi atas manfaat suatu barang atau jasa dengan imbalan tertentu.",
+            hint: "Mengambil manfaat dengan membayar."
+          },
+          {
+            id: 239,
+            question: "Bolehkah menyewakan barang yang haram (misal: gedung untuk tempat maksiat)?",
+            options: ["Boleh saja", "Tergantung harganya", "Haram/Dilarang", "Boleh jika terpaksa"],
+            correctAnswer: "Haram/Dilarang",
+            explanation: "Setiap transaksi yang membantu perbuatan dosa atau maksiat hukumnya dilarang dalam Islam.",
+            hint: "Membantu dalam keburukan."
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Etika Bisnis Muslim',
+        description: 'Menerapkan sifat-sifat mulia dalam berdagang dan berkarir.',
+        difficulty: 'Sedang',
+        icon: 'ShieldCheck',
+        keyTakeaways: [
+          "Jujur dalam timbangan dan takaran.",
+          "Menjelaskan cacat barang jika ada.",
+          "Tidak melakukan penimbunan (Ikhtikar).",
+          "Pedagang yang jujur bersama para Nabi di surga."
+        ],
+        questions: [
+          {
+            id: 240,
+            question: "Apa hukum menyembunyikan cacat barang saat menjualnya?",
+            options: ["Boleh agar laku", "Makruh", "Haram dan termasuk penipuan", "Mubah"],
+            correctAnswer: "Haram dan termasuk penipuan",
+            explanation: "Penjual wajib menjelaskan kondisi barang apa adanya agar tidak ada pihak yang dirugikan.",
+            hint: "Kejujuran adalah kunci berkah."
+          },
+          {
+            id: 241,
+            question: "Apa yang dimaksud dengan 'Ikhtikar' yang dilarang dalam Islam?",
+            options: ["Memberi diskon", "Menimbun barang agar harga naik", "Menjual barang murah", "Mempromosikan barang"],
+            correctAnswer: "Menimbun barang agar harga naik",
+            explanation: "Ikhtikar adalah menimbun barang kebutuhan pokok saat langka untuk mencari keuntungan pribadi yang zalim.",
+            hint: "Menahan stok barang."
+          },
+          {
+            id: 242,
+            question: "Siapakah teladan terbaik dalam berdagang yang dijuluki Al-Amin?",
+            options: ["Abu Bakar RA", "Umar bin Khattab RA", "Nabi Muhammad ﷺ", "Utsman bin Affan RA"],
+            correctAnswer: "Nabi Muhammad ﷺ",
+            explanation: "Nabi Muhammad ﷺ adalah pedagang yang sangat jujur dan terpercaya sebelum beliau diangkat menjadi Rasul.",
+            hint: "Nabi terakhir kita."
           }
         ]
       }
