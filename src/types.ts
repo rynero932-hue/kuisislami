@@ -1,4 +1,4 @@
-export type CategoryType = 'Sejarah' | 'Aqidah' | 'Fiqih' | 'Akhlak';
+export type CategoryType = 'Sejarah' | 'Aqidah' | 'Fiqih' | 'Akhlak' | 'Muamalah';
 
 export interface Question {
   id: number;
@@ -44,5 +44,6 @@ export interface QuizState {
   hintUsed: boolean;
   showHint: boolean;
   showIntro: boolean;
+  showExitConfirm: boolean;
   categorySort: 'default' | 'alpha' | 'levels';
 }
