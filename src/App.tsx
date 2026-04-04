@@ -317,7 +317,7 @@ export default function App() {
         <Star className="absolute bottom-20 right-10 w-48 h-48 text-emerald-900 -rotate-12" />
       </div>
 
-      <main className="relative z-10 max-w-2xl mx-auto px-4 py-12 flex-grow flex flex-col justify-center w-full">
+      <main className="relative z-10 max-w-2xl mx-auto px-4 py-12 flex-grow flex flex-col justify-center w-full touch-manipulation">
         <AnimatePresence mode="wait">
           {state.gameState === 'start' && (
             <motion.div key="start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="text-center space-y-8">
@@ -326,10 +326,18 @@ export default function App() {
               </div>
               <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-emerald-900">Kuis Islami Pintar</h1>
               <p className="text-lg text-slate-600 max-w-md mx-auto">Belajar sejarah, aqidah, dan fiqih dengan cara yang seru dan menantang.</p>
-              <button onClick={goToCategorySelect} className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-emerald-600 rounded-xl hover:bg-emerald-700 active:scale-95">
+              <motion.button 
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToCategorySelect();
+                }} 
+                className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-emerald-600 rounded-xl hover:bg-emerald-700 touch-manipulation"
+              >
                 Mulai Belajar
                 <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </motion.button>
             </motion.div>
           )}
 
@@ -346,17 +354,22 @@ export default function App() {
                   { id: 'alpha', label: 'A-Z' },
                   { id: 'levels', label: 'Level Terbanyak' }
                 ].map((sort) => (
-                  <button
+                  <motion.button
                     key={sort.id}
-                    onClick={() => setState(prev => ({ ...prev, categorySort: sort.id as any }))}
-                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setState(prev => ({ ...prev, categorySort: sort.id as any }));
+                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all touch-manipulation ${
                       state.categorySort === sort.id 
                         ? 'bg-emerald-600 text-white shadow-md' 
                         : 'bg-white text-slate-500 border border-slate-200 hover:border-emerald-300'
                     }`}
                   >
                     {sort.label}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
 
@@ -367,19 +380,20 @@ export default function App() {
                   const progressPercent = Math.round((completedCount / totalLevels) * 100);
 
                   return (
-                    <motion.div 
+                    <motion.button 
                       key={cat.id} 
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => selectCategory(cat.id)} 
-                      onKeyDown={(e) => e.key === 'Enter' && selectCategory(cat.id)}
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        selectCategory(cat.id);
+                      }} 
                       whileHover={{ 
                         y: -8, 
                         borderColor: "rgb(16 185 129)",
                         boxShadow: "0 20px 25px -5px rgb(16 185 129 / 0.1), 0 8px 10px -6px rgb(16 185 129 / 0.1)"
                       }}
                       whileTap={{ scale: 0.98 }}
-                      className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 transition-all text-left space-y-4 cursor-pointer shadow-sm"
+                      className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 transition-all text-left space-y-4 cursor-pointer shadow-sm touch-manipulation"
                     >
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-4">
@@ -419,13 +433,21 @@ export default function App() {
                           />
                         </div>
                       </div>
-                    </motion.div>
+                    </motion.button>
                   );
                 })}
               </div>
-              <button onClick={() => setState(prev => ({ ...prev, gameState: 'start' }))} className="flex items-center gap-2 text-slate-500 hover:text-emerald-600 transition-colors mx-auto font-medium">
+              <motion.button 
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setState(prev => ({ ...prev, gameState: 'start' }));
+                }} 
+                className="flex items-center gap-2 text-slate-500 hover:text-emerald-600 transition-colors mx-auto font-medium touch-manipulation"
+              >
                 <ArrowLeft className="w-4 h-4" /> Kembali
-              </button>
+              </motion.button>
             </motion.div>
           )}
 
@@ -435,12 +457,20 @@ export default function App() {
               initial={{ opacity: 0, x: 20 }} 
               animate={{ opacity: 1, x: 0 }} 
               exit={{ opacity: 0, x: -20 }} 
-              className="space-y-12"
+              className="space-y-12 touch-manipulation"
             >
               <div className="flex items-center justify-between">
-                <button onClick={() => setState(prev => ({ ...prev, gameState: 'category-select' }))} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                <motion.button 
+                  type="button"
+                  whileTap={{ scale: 0.9 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setState(prev => ({ ...prev, gameState: 'category-select' }));
+                  }} 
+                  className="p-2 hover:bg-slate-100 rounded-full transition-colors touch-manipulation"
+                >
                   <ArrowLeft className="w-6 h-6 text-slate-600" />
-                </button>
+                </motion.button>
                 <div className="flex items-center gap-3">
                   <div className={`p-2 rounded-xl ${
                     currentCategory?.id === 'Sejarah' ? 'bg-amber-100 text-amber-600' :
@@ -510,10 +540,14 @@ export default function App() {
 
                       <motion.button
                         whileHover={isUnlocked ? { scale: 1.1, y: -5 } : {}}
-                        whileTap={isUnlocked ? { scale: 0.9 } : {}}
-                        onClick={() => startLevel(level.id)}
+                        whileTap={isUnlocked ? { scale: 0.95 } : {}}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          startLevel(level.id);
+                        }}
                         disabled={!isUnlocked}
-                        className={`relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl transition-colors ${
+                        type="button"
+                        className={`relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl transition-colors touch-manipulation ${
                           isCompleted ? 'bg-emerald-500 text-white shadow-emerald-200' :
                           isUnlocked ? 'bg-white border-4 border-emerald-500 text-emerald-600 shadow-emerald-100' :
                           'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
@@ -546,26 +580,30 @@ export default function App() {
                         <div className="absolute -top-2 -right-10 flex flex-col gap-2 z-20">
                           {isCompleted && (
                             <motion.button
+                              type="button"
                               whileHover={{ scale: 1.1 }}
                               whileTap={{ scale: 0.9 }}
                               onClick={(e) => {
                                 e.stopPropagation();
+                                e.preventDefault();
                                 startLearning(level.id);
                               }}
-                              className="w-9 h-9 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-600 transition-colors"
+                              className="w-9 h-9 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-600 transition-colors touch-manipulation"
                               title="Mode Belajar"
                             >
                               <Eye className="w-4 h-4" />
                             </motion.button>
                           )}
                           <motion.button
+                            type="button"
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}
                             onClick={(e) => {
                               e.stopPropagation();
+                              e.preventDefault();
                               repeatLevel(level.id);
                             }}
-                            className="w-9 h-9 bg-amber-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors"
+                            className="w-9 h-9 bg-amber-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors touch-manipulation"
                             title="Ulangi Level"
                           >
                             <RotateCcw className="w-4 h-4" />
@@ -581,18 +619,22 @@ export default function App() {
 
           {state.gameState === 'quiz' && (
             <motion.div key="quiz" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8">
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {state.showIntro ? (
                   <motion.div
                     key="intro"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6 relative"
+                    exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+                    className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6 relative touch-manipulation"
                   >
                     <button 
-                      onClick={requestExitQuiz} 
-                      className="absolute top-6 right-6 p-3 hover:bg-rose-50 rounded-2xl transition-all text-slate-400 hover:text-rose-500 group"
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        requestExitQuiz();
+                      }} 
+                      className="absolute top-6 right-6 p-3 hover:bg-rose-50 rounded-2xl transition-all text-slate-400 hover:text-rose-500 group touch-manipulation"
                       title="Keluar Kuis"
                     >
                       <div className="flex items-center gap-2">
@@ -646,12 +688,17 @@ export default function App() {
                     <p className="text-slate-600 leading-relaxed">
                       {currentLevel?.description || 'Uji wawasanmu dalam topik ini dan kumpulkan koin sebanyak-banyaknya!'}
                     </p>
-                    <button 
-                      onClick={startQuiz}
-                      className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
+                    <motion.button 
+                      type="button"
+                      whileTap={{ scale: 0.98 }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        startQuiz();
+                      }}
+                      className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 touch-manipulation"
                     >
                       Mulai Sekarang
-                    </button>
+                    </motion.button>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -663,14 +710,19 @@ export default function App() {
                     <div className="space-y-2">
                 <div className="flex justify-between items-center text-sm font-medium text-slate-500">
                   <div className="flex items-center gap-2">
-                    <button 
-                      onClick={requestExitQuiz} 
-                      className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-rose-50 rounded-xl transition-all text-slate-400 hover:text-rose-600 group"
+                    <motion.button 
+                      type="button"
+                      whileTap={{ scale: 0.9 }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        requestExitQuiz();
+                      }} 
+                      className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-rose-50 rounded-xl transition-all text-slate-400 hover:text-rose-600 group touch-manipulation"
                       title="Keluar Kuis"
                     >
                       <X className="w-4 h-4" />
                       <span className="text-xs font-bold">Keluar</span>
-                    </button>
+                    </motion.button>
                     <span className="text-slate-300">|</span>
                     <span>{currentLevel?.title} • {state.currentQuestionIndex + 1}/{questions.length}</span>
                   </div>
@@ -688,10 +740,15 @@ export default function App() {
                 <div className="flex justify-between items-start mb-8">
                   <h2 className="text-2xl font-bold text-slate-800 leading-snug flex-grow pr-4">{currentQuestion.question}</h2>
                   {!state.selectedAnswer && (
-                    <button 
-                      onClick={useHint}
+                    <motion.button 
+                      type="button"
+                      whileTap={{ scale: 0.9 }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        useHint();
+                      }}
                       disabled={state.showHint || state.progress.coins < 20}
-                      className={`shrink-0 p-3 rounded-2xl transition-all flex flex-col items-center gap-1 ${
+                      className={`shrink-0 p-3 rounded-2xl transition-all flex flex-col items-center gap-1 touch-manipulation ${
                         state.showHint ? 'bg-amber-100 text-amber-600' : 
                         state.progress.coins >= 20 ? 'bg-amber-50 text-amber-600 hover:bg-amber-100' : 
                         'bg-slate-50 text-slate-300'
@@ -699,7 +756,7 @@ export default function App() {
                     >
                       <Sparkles className={`w-5 h-5 ${state.showHint ? 'fill-current' : ''}`} />
                       <span className="text-[10px] font-bold">20</span>
-                    </button>
+                    </motion.button>
                   )}
                 </div>
 
@@ -733,6 +790,7 @@ export default function App() {
                     return (
                       <motion.button 
                         key={index} 
+                        type="button"
                         initial={false}
                         animate={showFeedback ? (
                           isSelected ? (isCorrect ? { scale: [1, 1.03, 1] } : { x: [0, -2, 2, -2, 2, 0] }) : 
@@ -748,9 +806,12 @@ export default function App() {
                         }}
                         whileHover={!showFeedback ? { x: 4, backgroundColor: 'rgba(16, 185, 129, 0.05)' } : {}} 
                         whileTap={!showFeedback ? { scale: 0.98 } : {}} 
-                        onClick={() => handleAnswer(option)} 
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleAnswer(option);
+                        }} 
                         disabled={showFeedback} 
-                        className={buttonClass}
+                        className={buttonClass + " touch-manipulation"}
                       >
                         <span className="font-medium">{option}</span>
                         <AnimatePresence>
@@ -789,10 +850,18 @@ export default function App() {
                         <Info className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                         <p className="text-sm text-emerald-800 leading-relaxed">{currentQuestion.explanation}</p>
                       </div>
-                      <button onClick={nextQuestion} className="w-full mt-6 py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+                      <motion.button 
+                        type="button"
+                        whileTap={{ scale: 0.98 }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          nextQuestion();
+                        }} 
+                        className="w-full mt-6 py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 touch-manipulation"
+                      >
                         {state.currentQuestionIndex + 1 === questions.length ? 'Lihat Hasil' : 'Lanjut'}
                         <ChevronRight className="w-5 h-5" />
-                      </button>
+                      </motion.button>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -917,32 +986,38 @@ export default function App() {
                 )}
               </div>
               <div className="flex flex-col gap-3 max-w-xs mx-auto">
-                <button 
-                  onClick={() => {
+                <motion.button 
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
                     if (isGood && !showConfetti) {
                       triggerConfetti();
                       setShowConfetti(true);
                     }
                     shareScore();
                   }} 
-                  className="inline-flex items-center justify-center px-8 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-all active:scale-95 gap-2"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 transition-all gap-2 touch-manipulation"
                 >
                   {isShared ? <Check className="w-5 h-5" /> : <Share2 className="w-5 h-5" />}
                   {isShared ? 'Tersalin!' : 'Bagikan Skor'}
-                </button>
-                <button 
-                  onClick={() => {
+                </motion.button>
+                <motion.button 
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
                     if (isGood && !showConfetti) {
                       triggerConfetti();
                       setShowConfetti(true);
                     }
                     resetToPath();
                   }} 
-                  className="inline-flex items-center justify-center px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all active:scale-95 gap-2"
+                  className="inline-flex items-center justify-center px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all gap-2 touch-manipulation"
                 >
                   {isGood && !showConfetti ? <Sparkles className="w-5 h-5" /> : <RotateCcw className="w-5 h-5" />}
                   {isGood && !showConfetti ? 'Rayakan & Lanjut' : 'Lanjut Belajar'}
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           )}
@@ -1014,12 +1089,17 @@ export default function App() {
                 ))}
               </div>
 
-              <button 
-                onClick={requestExitQuiz}
-                className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
+              <motion.button 
+                type="button"
+                whileTap={{ scale: 0.98 }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  requestExitQuiz();
+                }}
+                className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 touch-manipulation"
               >
                 Selesai Belajar
-              </button>
+              </motion.button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1055,18 +1135,28 @@ export default function App() {
                 <p className="text-slate-500">Apakah Anda yakin ingin keluar? Progres Anda akan hilang.</p>
               </div>
               <div className="flex gap-3">
-                <button
-                  onClick={cancelExitQuiz}
-                  className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-colors"
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    cancelExitQuiz();
+                  }}
+                  className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-colors touch-manipulation"
                 >
                   Batal
-                </button>
-                <button
-                  onClick={confirmExitQuiz}
-                  className="flex-1 py-3 bg-rose-600 text-white font-bold rounded-2xl hover:bg-rose-700 transition-colors shadow-lg shadow-rose-200"
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    confirmExitQuiz();
+                  }}
+                  className="flex-1 py-3 bg-rose-600 text-white font-bold rounded-2xl hover:bg-rose-700 transition-colors shadow-lg shadow-rose-200 touch-manipulation"
                 >
                   Keluar
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>
