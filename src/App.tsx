@@ -25,12 +25,14 @@ import {
   Droplets,
   Clock,
   Map,
-  Users
+  Users,
+  X
 } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { CATEGORIES } from './constants';
 import { QuizState, CategoryType, UserProgress, Question } from './types';
 
-const STORAGE_KEY = 'kuis_islami_progress';
+const STORAGE_KEY = 'kuis-islami-pintar-progress';
 
 const CoinDisplay = ({ coins }: { coins: number }) => {
   return (
@@ -69,6 +71,7 @@ export default function App() {
     hintUsed: false,
     showHint: false,
     showIntro: false,
+    showExitConfirm: false,
     categorySort: 'default'
   });
 
@@ -178,7 +181,8 @@ export default function App() {
       gameState: 'quiz',
       showIntro: true,
       hintUsed: false,
-      showHint: false
+      showHint: false,
+      showExitConfirm: false
     }));
   };
 
@@ -190,19 +194,35 @@ export default function App() {
     setState(prev => ({ ...prev, showIntro: false }));
   };
 
+  const requestExitQuiz = () => {
+    if (state.gameState === 'quiz' || state.gameState === 'learning') {
+      setState(prev => ({ ...prev, showExitConfirm: true }));
+    } else {
+      resetToPath();
+    }
+  };
+
+  const confirmExitQuiz = () => {
+    setState(prev => ({ 
+      ...prev, 
+      gameState: 'level-path', 
+      showExitConfirm: false,
+      selectedLevelId: null,
+      currentQuestionIndex: 0,
+      score: 0,
+      selectedAnswer: null,
+      isCorrect: null
+    }));
+  };
+
+  const cancelExitQuiz = () => {
+    setState(prev => ({ ...prev, showExitConfirm: false }));
+  };
+
   const handleAnswer = (answer: string) => {
     if (state.selectedAnswer) return;
     const isCorrect = answer === currentQuestion.correctAnswer;
     
-    // Award coins for correct answer
-    if (isCorrect) {
-      const newProgress = {
-        ...state.progress,
-        coins: state.progress.coins + 10
-      };
-      saveProgress(newProgress);
-    }
-
     setState(prev => ({
       ...prev,
       selectedAnswer: answer,
@@ -250,7 +270,8 @@ export default function App() {
             completedLevels: {
               ...state.progress.completedLevels,
               [state.selectedCategory!]: state.selectedLevelId!
-            }
+            },
+            coins: state.progress.coins + 50 // Bonus 50 koin untuk penyelesaian pertama
           };
           saveProgress(newProgress);
         }
@@ -285,7 +306,7 @@ export default function App() {
     setShowConfetti(false);
   };
 
-  const scorePercentage = Math.round((state.score / questions.length) * 100);
+  const scorePercentage = questions.length > 0 ? Math.round((state.score / questions.length) * 100) : 0;
   const isExcellent = scorePercentage >= 90;
   const isGood = scorePercentage >= 70;
 
@@ -346,13 +367,19 @@ export default function App() {
                   const progressPercent = Math.round((completedCount / totalLevels) * 100);
 
                   return (
-                    <div 
+                    <motion.div 
                       key={cat.id} 
                       role="button"
                       tabIndex={0}
                       onClick={() => selectCategory(cat.id)} 
                       onKeyDown={(e) => e.key === 'Enter' && selectCategory(cat.id)}
-                      className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 hover:border-emerald-500 transition-all text-left space-y-4 cursor-pointer"
+                      whileHover={{ 
+                        y: -8, 
+                        borderColor: "rgb(16 185 129)",
+                        boxShadow: "0 20px 25px -5px rgb(16 185 129 / 0.1), 0 8px 10px -6px rgb(16 185 129 / 0.1)"
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 transition-all text-left space-y-4 cursor-pointer shadow-sm"
                     >
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-4">
@@ -360,11 +387,13 @@ export default function App() {
                             cat.id === 'Sejarah' ? 'bg-amber-100 text-amber-600' :
                             cat.id === 'Aqidah' ? 'bg-blue-100 text-blue-600' :
                             cat.id === 'Fiqih' ? 'bg-emerald-100 text-emerald-600' :
+                            cat.id === 'Muamalah' ? 'bg-purple-100 text-purple-600' :
                             'bg-rose-100 text-rose-700'
                           }`}>
                             {cat.id === 'Sejarah' ? <History className="w-6 h-6" /> :
                              cat.id === 'Aqidah' ? <ShieldCheck className="w-6 h-6" /> :
                              cat.id === 'Fiqih' ? <BookOpen className="w-6 h-6" /> :
+                             cat.id === 'Muamalah' ? <Users className="w-6 h-6" /> :
                              <Heart className="w-6 h-6" />}
                           </div>
                           <div>
@@ -390,7 +419,7 @@ export default function App() {
                           />
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -412,28 +441,50 @@ export default function App() {
                 <button onClick={() => setState(prev => ({ ...prev, gameState: 'category-select' }))} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
                   <ArrowLeft className="w-6 h-6 text-slate-600" />
                 </button>
-                <h2 className="text-2xl font-bold text-emerald-900">{currentCategory?.title}</h2>
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-xl ${
+                    currentCategory?.id === 'Sejarah' ? 'bg-amber-100 text-amber-600' :
+                    currentCategory?.id === 'Aqidah' ? 'bg-blue-100 text-blue-600' :
+                    currentCategory?.id === 'Fiqih' ? 'bg-emerald-100 text-emerald-600' :
+                    currentCategory?.id === 'Muamalah' ? 'bg-purple-100 text-purple-600' :
+                    'bg-rose-100 text-rose-700'
+                  }`}>
+                    {currentCategory?.id === 'Sejarah' ? <History className="w-5 h-5" /> :
+                     currentCategory?.id === 'Aqidah' ? <ShieldCheck className="w-5 h-5" /> :
+                     currentCategory?.id === 'Fiqih' ? <BookOpen className="w-5 h-5" /> :
+                     currentCategory?.id === 'Muamalah' ? <Users className="w-5 h-5" /> :
+                     <Heart className="w-5 h-5" />}
+                  </div>
+                  <h2 className="text-2xl font-bold text-emerald-900">{currentCategory?.title}</h2>
+                </div>
                 <CoinDisplay coins={state.progress.coins} />
               </div>
 
-              <div className="flex flex-col items-center space-y-8 relative">
-                <div className="absolute top-0 bottom-0 w-1 bg-slate-200 left-1/2 -translate-x-1/2 -z-10" />
+              <div className="flex flex-col items-center space-y-12 relative py-8">
+                <motion.div 
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: 0.8, ease: "circOut" }}
+                  style={{ originY: 0 }}
+                  className="absolute top-0 bottom-0 w-1 bg-slate-200 left-1/2 -translate-x-1/2 -z-10" 
+                />
                 
                 {currentCategory?.levels.map((level, idx) => {
                   const completedMax = state.progress.completedLevels[state.selectedCategory!] || 0;
                   const isUnlocked = level.id <= completedMax + 1;
                   const isCompleted = level.id <= completedMax;
-                  const offset = idx % 2 === 0 ? '-20px' : '20px';
+                  const isCurrent = level.id === completedMax + 1;
+                  const offset = idx % 2 === 0 ? '-30px' : '30px';
 
                   return (
                     <motion.div 
                       key={level.id} 
                       layout
-                      initial={{ opacity: 0, y: 20, scale: 0.8 }}
+                      initial={{ opacity: 0, y: 40, scale: 0.5 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
+                      exit={{ opacity: 0, scale: 0.5 }}
                       transition={{ 
-                        delay: idx * 0.05,
+                        delay: idx * 0.1,
                         type: "spring",
                         stiffness: 260,
                         damping: 20
@@ -441,53 +492,84 @@ export default function App() {
                       style={{ x: offset }} 
                       className="relative group"
                     >
-                      <button
+                      {isCurrent && (
+                        <motion.div
+                          layoutId="current-level-glow"
+                          className="absolute inset-0 bg-emerald-400 rounded-full blur-xl opacity-30"
+                          animate={{ 
+                            scale: [1, 1.4, 1],
+                            opacity: [0.2, 0.4, 0.2]
+                          }}
+                          transition={{ 
+                            duration: 2,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                          }}
+                        />
+                      )}
+
+                      <motion.button
+                        whileHover={isUnlocked ? { scale: 1.1, y: -5 } : {}}
+                        whileTap={isUnlocked ? { scale: 0.9 } : {}}
                         onClick={() => startLevel(level.id)}
                         disabled={!isUnlocked}
-                        className={`relative w-20 h-20 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-90 ${
-                          isCompleted ? 'bg-emerald-500 text-white hover:bg-emerald-600' :
-                          isUnlocked ? 'bg-white border-4 border-emerald-500 text-emerald-600 hover:border-emerald-600 hover:text-emerald-700' :
-                          'bg-slate-200 text-slate-400 cursor-not-allowed'
+                        className={`relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl transition-colors ${
+                          isCompleted ? 'bg-emerald-500 text-white shadow-emerald-200' :
+                          isUnlocked ? 'bg-white border-4 border-emerald-500 text-emerald-600 shadow-emerald-100' :
+                          'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
                         }`}
                       >
-                        <motion.span
-                          whileHover={isUnlocked ? { rotate: 15, scale: 1.1 } : {}}
-                          className="flex items-center justify-center"
-                        >
-                          {isCompleted ? <Check className="w-8 h-8" /> :
-                           isUnlocked ? <Star className="w-8 h-8 fill-current" /> :
-                           <Lock className="w-6 h-6" />}
-                        </motion.span>
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={isCompleted ? 'completed' : isUnlocked ? 'unlocked' : 'locked'}
+                            initial={{ scale: 0, rotate: -90 }}
+                            animate={{ scale: 1, rotate: 0 }}
+                            exit={{ scale: 0, rotate: 90 }}
+                            className="flex items-center justify-center"
+                          >
+                            {isCompleted ? <Check className="w-8 h-8" /> :
+                             isUnlocked ? <Star className="w-8 h-8 fill-current" /> :
+                             <Lock className="w-6 h-6" />}
+                          </motion.div>
+                        </AnimatePresence>
                         
-                        <span className="absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white px-3 py-1 rounded-lg shadow-md border border-slate-100 text-xs font-bold text-slate-700 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                        <motion.span 
+                          initial={{ opacity: 0, y: 10 }}
+                          whileHover={{ opacity: 1, y: 0 }}
+                          className="absolute -bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white px-3 py-1.5 rounded-xl shadow-lg border border-slate-100 text-xs font-bold text-slate-700 pointer-events-none z-30"
+                        >
                           {level.title}
-                        </span>
-                      </button>
+                        </motion.span>
+                      </motion.button>
 
                       {isUnlocked && (
-                        <div className="absolute -top-2 -right-2 flex flex-col gap-1 z-20">
+                        <div className="absolute -top-2 -right-10 flex flex-col gap-2 z-20">
                           {isCompleted && (
-                            <button
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 startLearning(level.id);
                               }}
-                              className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-blue-600 transition-colors"
+                              className="w-9 h-9 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-600 transition-colors"
                               title="Mode Belajar"
                             >
                               <Eye className="w-4 h-4" />
-                            </button>
+                            </motion.button>
                           )}
-                          <button
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
                             onClick={(e) => {
                               e.stopPropagation();
                               repeatLevel(level.id);
                             }}
-                            className="w-8 h-8 bg-amber-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-amber-600 transition-colors"
+                            className="w-9 h-9 bg-amber-500 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors"
                             title="Ulangi Level"
                           >
                             <RotateCcw className="w-4 h-4" />
-                          </button>
+                          </motion.button>
                         </div>
                       )}
                     </motion.div>
@@ -506,8 +588,18 @@ export default function App() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6"
+                    className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6 relative"
                   >
+                    <button 
+                      onClick={requestExitQuiz} 
+                      className="absolute top-6 right-6 p-3 hover:bg-rose-50 rounded-2xl transition-all text-slate-400 hover:text-rose-500 group"
+                      title="Keluar Kuis"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">Keluar</span>
+                        <X className="w-6 h-6" />
+                      </div>
+                    </button>
                     <div className="relative w-24 h-24 mx-auto mb-6">
                       <motion.div 
                         initial={{ scale: 0, rotate: -180 }}
@@ -570,7 +662,18 @@ export default function App() {
                   >
                     <div className="space-y-2">
                 <div className="flex justify-between items-center text-sm font-medium text-slate-500">
-                  <span>{currentLevel?.title} • {state.currentQuestionIndex + 1}/{questions.length}</span>
+                  <div className="flex items-center gap-2">
+                    <button 
+                      onClick={requestExitQuiz} 
+                      className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-rose-50 rounded-xl transition-all text-slate-400 hover:text-rose-600 group"
+                      title="Keluar Kuis"
+                    >
+                      <X className="w-4 h-4" />
+                      <span className="text-xs font-bold">Keluar</span>
+                    </button>
+                    <span className="text-slate-300">|</span>
+                    <span>{currentLevel?.title} • {state.currentQuestionIndex + 1}/{questions.length}</span>
+                  </div>
                   <div className="flex items-center gap-4">
                     <CoinDisplay coins={state.progress.coins} />
                     <span>Skor: {state.score}</span>
@@ -738,6 +841,35 @@ export default function App() {
                   </motion.span>
                   <span className="text-slate-500 font-medium uppercase tracking-widest text-sm">Skor Akhir</span>
                 </div>
+
+                <div className="h-48 w-full max-w-xs mx-auto">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={[
+                          { name: 'Benar', value: state.score },
+                          { name: 'Salah', value: questions.length - state.score },
+                        ]}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={80}
+                        paddingAngle={5}
+                        dataKey="value"
+                        animationBegin={200}
+                        animationDuration={1000}
+                      >
+                        <Cell fill="#10b981" />
+                        <Cell fill="#f43f5e" />
+                      </Pie>
+                      <Tooltip 
+                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                        itemStyle={{ fontWeight: 'bold', fontSize: '12px' }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3 max-w-xs mx-auto">
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-500">Jawaban Benar:</span>
@@ -803,9 +935,8 @@ export default function App() {
                     if (isGood && !showConfetti) {
                       triggerConfetti();
                       setShowConfetti(true);
-                    } else {
-                      resetToPath();
                     }
+                    resetToPath();
                   }} 
                   className="inline-flex items-center justify-center px-8 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 transition-all active:scale-95 gap-2"
                 >
@@ -818,8 +949,11 @@ export default function App() {
           {state.gameState === 'learning' && (
             <motion.div key="learning" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8">
               <div className="flex items-center justify-between">
-                <button onClick={resetToPath} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
-                  <ArrowLeft className="w-6 h-6 text-slate-600" />
+                <button 
+                  onClick={requestExitQuiz} 
+                  className="flex items-center gap-2 px-4 py-2 hover:bg-rose-50 rounded-2xl transition-all text-slate-500 hover:text-rose-600 font-bold text-sm"
+                >
+                  <ArrowLeft className="w-5 h-5" /> Keluar
                 </button>
                 <div className="text-center">
                   <h2 className="text-xl font-bold text-emerald-900">Mode Belajar</h2>
@@ -881,7 +1015,7 @@ export default function App() {
               </div>
 
               <button 
-                onClick={resetToPath}
+                onClick={requestExitQuiz}
                 className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
               >
                 Selesai Belajar
@@ -897,6 +1031,47 @@ export default function App() {
           Created By AiDesign
         </p>
       </footer>
+
+      {/* Exit Confirmation Dialog */}
+      <AnimatePresence>
+        {state.showExitConfirm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl space-y-6 text-center"
+            >
+              <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto">
+                <X className="w-8 h-8" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold text-slate-800">Keluar dari Kuis?</h3>
+                <p className="text-slate-500">Apakah Anda yakin ingin keluar? Progres Anda akan hilang.</p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={cancelExitQuiz}
+                  className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={confirmExitQuiz}
+                  className="flex-1 py-3 bg-rose-600 text-white font-bold rounded-2xl hover:bg-rose-700 transition-colors shadow-lg shadow-rose-200"
+                >
+                  Keluar
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
