@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useMemo, useEffect, useCallback, Component } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { 
   BookOpen, 
@@ -57,7 +57,59 @@ const CoinDisplay = ({ coins }: { coins: number }) => {
   );
 };
 
-export default function App() {
+// Error Boundary Component
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  public state: ErrorBoundaryState;
+  public props: ErrorBoundaryProps;
+
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+    this.props = props;
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("Uncaught error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-center">
+          <div className="bg-white p-8 rounded-3xl shadow-xl max-w-sm w-full space-y-6">
+            <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto">
+              <XCircle className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-800">Oops! Terjadi Kesalahan</h2>
+            <p className="text-slate-500">Aplikasi mengalami masalah teknis. Silakan muat ulang halaman.</p>
+            <button 
+              onClick={() => window.location.reload()}
+              className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all"
+            >
+              Muat Ulang
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+function App() {
   const [state, setState] = useState<QuizState>({
     currentQuestionIndex: 0,
     score: 0,
@@ -165,7 +217,9 @@ export default function App() {
   };
 
   const startLevel = (levelId: number) => {
-    const categoryProgress = state.progress.completedLevels[state.selectedCategory!] || 0;
+    if (!state.selectedCategory) return;
+    
+    const categoryProgress = Number(state.progress.completedLevels[state.selectedCategory]) || 0;
     if (levelId > categoryProgress + 1) return; // Locked
 
     const level = currentCategory?.levels.find(l => l.id === levelId);
@@ -619,15 +673,26 @@ export default function App() {
 
           {state.gameState === 'quiz' && (
             <motion.div key="quiz" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-8">
-              <AnimatePresence>
-                {state.showIntro ? (
-                  <motion.div
-                    key="intro"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                    className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6 relative touch-manipulation"
+              {!currentQuestion ? (
+                <div className="text-center p-10 text-slate-500 font-medium bg-white rounded-3xl shadow-xl border border-slate-100">
+                  Gagal memuat soal. Silakan kembali ke menu utama.
+                  <button 
+                    onClick={resetToPath} 
+                    className="block mx-auto mt-4 px-6 py-3 bg-emerald-100 text-emerald-700 rounded-2xl font-bold hover:bg-emerald-200 transition-all"
                   >
+                    Kembali
+                  </button>
+                </div>
+              ) : (
+                <AnimatePresence mode="wait">
+                  {state.showIntro ? (
+                    <motion.div
+                      key="intro"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+                      className="bg-white p-10 rounded-3xl shadow-2xl border border-emerald-100 text-center space-y-6 relative touch-manipulation"
+                    >
                     <button 
                       type="button"
                       onClick={(e) => {
@@ -869,8 +934,9 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
-    )}
+      )}
+    </motion.div>
+  )}
 
           {state.gameState === 'end' && (
             <motion.div key="end" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-8">
@@ -1102,6 +1168,33 @@ export default function App() {
               </motion.button>
             </motion.div>
           )}
+
+          {state.gameState === 'learning' && currentLevel && (
+            <motion.div key="learning" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="bg-white p-8 rounded-3xl shadow-xl border border-emerald-100">
+                <h2 className="text-2xl font-bold text-emerald-900 mb-4">Ringkasan: {currentLevel.title}</h2>
+                <ul className="space-y-3">
+                  {currentLevel.keyTakeaways?.map((point, idx) => (
+                    <li key={idx} className="flex gap-3 text-emerald-800 bg-emerald-50 p-4 rounded-2xl">
+                      <Lightbulb className="w-6 h-6 text-emerald-500 shrink-0" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <motion.button 
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setState(prev => ({ ...prev, gameState: 'level-path' }));
+                  }}
+                  className="w-full mt-6 py-4 bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-colors touch-manipulation"
+                >
+                  Kembali ke Level
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </main>
 
@@ -1163,5 +1256,13 @@ export default function App() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function AppWrapper() {
+  return (
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   );
 }
