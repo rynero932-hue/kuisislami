@@ -26,10 +26,11 @@ import {
   Clock,
   Map,
   Users,
+  Flame,
   X
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { CATEGORIES } from './constants';
+import { CATEGORIES, ACHIEVEMENTS } from './constants';
 import { QuizState, CategoryType, UserProgress, Question } from './types';
 
 const STORAGE_KEY = 'kuis-islami-pintar-progress';
@@ -54,6 +55,126 @@ const CoinDisplay = ({ coins }: { coins: number }) => {
         {coins}
       </motion.span>
     </div>
+  );
+};
+
+const getIcon = (iconName: string) => {
+  switch (iconName) {
+    case 'Trophy': return <Trophy className="w-6 h-6" />;
+    case 'Star': return <Star className="w-6 h-6" />;
+    case 'Clock': return <Clock className="w-6 h-6" />;
+    case 'History': return <History className="w-6 h-6" />;
+    case 'ShieldCheck': return <ShieldCheck className="w-6 h-6" />;
+    case 'BookOpen': return <BookOpen className="w-6 h-6" />;
+    case 'Users': return <Users className="w-6 h-6" />;
+    case 'Heart': return <Heart className="w-6 h-6" />;
+    case 'Lightbulb': return <Lightbulb className="w-6 h-6" />;
+    case 'MapPin': return <MapPin className="w-6 h-6" />;
+    case 'Droplets': return <Droplets className="w-6 h-6" />;
+    case 'Map': return <Map className="w-6 h-6" />;
+    case 'Sparkles': return <Sparkles className="w-6 h-6" />;
+    case 'Flame': return <Flame className="w-6 h-6" />;
+    default: return <Trophy className="w-6 h-6" />;
+  }
+};
+
+const StreakDisplay = ({ streak }: { streak: number }) => {
+  return (
+    <div className="flex items-center gap-2 bg-rose-100 px-3 py-1.5 rounded-full border border-rose-200 shadow-sm">
+      <motion.div
+        key={streak}
+        initial={{ scale: 1.5, y: 5 }}
+        animate={{ scale: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 500, damping: 15 }}
+      >
+        <Flame className="w-4 h-4 text-rose-600 fill-current" />
+      </motion.div>
+      <span className="font-bold text-rose-700 text-sm">
+        {streak} Hari
+      </span>
+    </div>
+  );
+};
+
+const AchievementsModal = ({ 
+  unlockedIds, 
+  onClose 
+}: { 
+  unlockedIds: string[], 
+  onClose: () => void 
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.9, y: 20 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.9, y: 20 }}
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-emerald-50">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-emerald-100 rounded-xl">
+              <Trophy className="w-6 h-6 text-emerald-600" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-800">Pencapaian</h2>
+          </div>
+          <button 
+            onClick={onClose}
+            className="p-2 hover:bg-emerald-100 rounded-full transition-colors"
+          >
+            <X className="w-6 h-6 text-slate-400" />
+          </button>
+        </div>
+
+        <div className="p-6 max-h-[60vh] overflow-y-auto space-y-4">
+          {ACHIEVEMENTS.map(achievement => {
+            const isUnlocked = unlockedIds.includes(achievement.id);
+            return (
+              <div 
+                key={achievement.id}
+                className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all ${
+                  isUnlocked 
+                    ? 'bg-emerald-50 border-emerald-100' 
+                    : 'bg-slate-50 border-slate-100 opacity-60 grayscale'
+                }`}
+              >
+                <div className={`p-3 rounded-xl ${
+                  isUnlocked ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400'
+                }`}>
+                  {getIcon(achievement.icon)}
+                </div>
+                <div className="flex-grow">
+                  <h3 className={`font-bold ${isUnlocked ? 'text-emerald-900' : 'text-slate-500'}`}>
+                    {achievement.title}
+                  </h3>
+                  <p className="text-sm text-slate-500 leading-tight">
+                    {achievement.description}
+                  </p>
+                </div>
+                {isUnlocked && (
+                  <div className="bg-emerald-500 text-white p-1 rounded-full">
+                    <Check className="w-4 h-4" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="p-6 bg-slate-50 text-center">
+          <p className="text-sm text-slate-500">
+            Selesaikan lebih banyak kuis untuk membuka semua lencana!
+          </p>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 };
 
@@ -119,12 +240,22 @@ function App() {
     gameState: 'start',
     selectedCategory: null,
     selectedLevelId: null,
-    progress: { completedLevels: {}, coins: 100 },
+    progress: { 
+      completedLevels: {}, 
+      coins: 100,
+      achievements: [],
+      streak: 0,
+      totalQuestionsAnswered: 0,
+      perfectScores: 0
+    },
     hintUsed: false,
     showHint: false,
     showIntro: false,
     showExitConfirm: false,
-    categorySort: 'default'
+    showAchievements: false,
+    newlyUnlockedAchievements: [],
+    categorySort: 'default',
+    showShareToast: false
   });
 
   const [isShared, setIsShared] = useState(false);
@@ -133,20 +264,73 @@ function App() {
   // Load progress from localStorage
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
+    const today = new Date().toISOString().split('T')[0];
+
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        let newStreak = parsed.streak || 0;
+        const lastPlay = parsed.lastPlayDate;
+
+        if (lastPlay) {
+          const lastDate = new Date(lastPlay);
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+          if (lastPlay === yesterdayStr) {
+            newStreak += 1;
+          } else if (lastPlay !== today) {
+            newStreak = 1;
+          }
+        } else {
+          newStreak = 1;
+        }
+
+        const updatedProgress = {
+          ...parsed,
+          streak: newStreak,
+          lastPlayDate: today,
+          coins: typeof parsed.coins === 'number' ? parsed.coins : 100,
+          achievements: parsed.achievements || [],
+          totalQuestionsAnswered: parsed.totalQuestionsAnswered || 0,
+          perfectScores: parsed.perfectScores || 0
+        };
+
+        // Check for streak achievement
+        if (newStreak >= 3 && !updatedProgress.achievements.includes('streak_3')) {
+          updatedProgress.achievements.push('streak_3');
+          updatedProgress.coins += 100;
+          setTimeout(() => {
+            triggerConfetti();
+            setState(prev => ({ 
+              ...prev, 
+              newlyUnlockedAchievements: ['streak_3']
+            }));
+          }, 1000);
+        }
+
         setState(prev => ({ 
           ...prev, 
-          progress: {
-            ...prev.progress,
-            ...parsed,
-            coins: typeof parsed.coins === 'number' ? parsed.coins : 100
-          } 
+          progress: updatedProgress
         }));
+        
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProgress));
       } catch (e) {
         console.error("Failed to load progress", e);
       }
+    } else {
+      const initialProgress = {
+        completedLevels: {},
+        coins: 100,
+        achievements: [],
+        streak: 1,
+        lastPlayDate: today,
+        totalQuestionsAnswered: 0,
+        perfectScores: 0
+      };
+      setState(prev => ({ ...prev, progress: initialProgress }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initialProgress));
     }
   }, []);
 
@@ -265,7 +449,8 @@ function App() {
       currentQuestionIndex: 0,
       score: 0,
       selectedAnswer: null,
-      isCorrect: null
+      isCorrect: null,
+      newlyUnlockedAchievements: []
     }));
   };
 
@@ -315,22 +500,76 @@ function App() {
       // Finish Level
       const scorePercentage = (state.score / questions.length) * 100;
       const isPassed = scorePercentage >= 70;
+      const isPerfect = scorePercentage === 100;
+      
+      let newProgress = { ...state.progress };
+      const newAchievements = [...newProgress.achievements];
+      const newlyUnlocked: string[] = [];
+      
+      // Update total questions answered
+      newProgress.totalQuestionsAnswered += state.score;
       
       if (isPassed) {
         const currentMax = state.progress.completedLevels[state.selectedCategory!] || 0;
         if (state.selectedLevelId! > currentMax) {
-          const newProgress = {
-            ...state.progress,
+          newProgress = {
+            ...newProgress,
             completedLevels: {
-              ...state.progress.completedLevels,
+              ...newProgress.completedLevels,
               [state.selectedCategory!]: state.selectedLevelId!
             },
-            coins: state.progress.coins + 50 // Bonus 50 koin untuk penyelesaian pertama
+            coins: newProgress.coins + 50
           };
-          saveProgress(newProgress);
+        }
+        
+        if (isPerfect) {
+          newProgress.perfectScores += 1;
+          if (!newAchievements.includes('perfect_score')) {
+            newAchievements.push('perfect_score');
+            newlyUnlocked.push('perfect_score');
+            newProgress.coins += 100;
+          }
+        }
+        
+        // Check for first_step
+        if (!newAchievements.includes('first_step')) {
+          newAchievements.push('first_step');
+          newlyUnlocked.push('first_step');
+          newProgress.coins += 50;
+        }
+        
+        // Check for category completion
+        const category = CATEGORIES.find(c => c.id === state.selectedCategory);
+        if (category && newProgress.completedLevels[category.id] === category.levels.length) {
+          const achievementId = `category_${category.id.toLowerCase()}`;
+          if (!newAchievements.includes(achievementId)) {
+            newAchievements.push(achievementId);
+            newlyUnlocked.push(achievementId);
+            newProgress.coins += 200;
+          }
         }
       }
-      setState(prev => ({ ...prev, gameState: 'end' }));
+      
+      // Check for knowledge_seeker
+      if (newProgress.totalQuestionsAnswered >= 50 && !newAchievements.includes('knowledge_seeker')) {
+        newAchievements.push('knowledge_seeker');
+        newlyUnlocked.push('knowledge_seeker');
+        newProgress.coins += 150;
+      }
+      
+      newProgress.achievements = newAchievements;
+      saveProgress(newProgress);
+      
+      setState(prev => ({ 
+        ...prev, 
+        gameState: 'end', 
+        progress: newProgress,
+        newlyUnlockedAchievements: newlyUnlocked
+      }));
+      
+      if (newlyUnlocked.length > 0) {
+        triggerConfetti();
+      }
     }
   };
 
@@ -344,6 +583,8 @@ function App() {
       }
     } else {
       navigator.clipboard.writeText(text);
+      setState(prev => ({ ...prev, showShareToast: true }));
+      setTimeout(() => setState(prev => ({ ...prev, showShareToast: false })), 3000);
       setIsShared(true);
       setTimeout(() => setIsShared(false), 2000);
     }
@@ -355,7 +596,8 @@ function App() {
       gameState: 'level-path',
       selectedLevelId: null,
       currentQuestionIndex: 0,
-      score: 0
+      score: 0,
+      newlyUnlockedAchievements: []
     }));
     setShowConfetti(false);
   };
@@ -366,6 +608,59 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] font-sans selection:bg-emerald-100 flex flex-col">
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {state.showShareToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 50 }}
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 font-bold"
+          >
+            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            Skor berhasil disalin!
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Achievement Notification at Start */}
+      <AnimatePresence>
+        {state.gameState === 'start' && state.newlyUnlockedAchievements.includes('streak_3') && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm"
+          >
+            <div className="bg-white rounded-3xl p-8 shadow-2xl max-w-sm w-full text-center space-y-6 relative">
+              <button 
+                onClick={() => setState(prev => ({ ...prev, newlyUnlockedAchievements: [] }))}
+                className="absolute top-4 right-4 p-2 hover:bg-slate-100 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5 text-slate-400" />
+              </button>
+              <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto">
+                <Flame className="w-10 h-10 text-amber-600 fill-current" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-slate-800">Pejuang Istiqomah!</h3>
+                <p className="text-slate-500">Kamu telah bermain selama 3 hari berturut-turut. Teruslah belajar!</p>
+              </div>
+              <div className="bg-emerald-50 p-4 rounded-2xl flex items-center justify-center gap-2 text-emerald-700 font-bold">
+                <CoinDisplay coins={100} />
+                <span>Bonus Koin!</span>
+              </div>
+              <button 
+                onClick={() => setState(prev => ({ ...prev, newlyUnlockedAchievements: [] }))}
+                className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all"
+              >
+                Alhamdulillah!
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-5">
         <Moon className="absolute top-10 left-10 w-64 h-64 text-emerald-900 rotate-12" />
         <Star className="absolute bottom-20 right-10 w-48 h-48 text-emerald-900 -rotate-12" />
@@ -380,23 +675,59 @@ function App() {
               </div>
               <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-emerald-900">Kuis Islami Pintar</h1>
               <p className="text-lg text-slate-600 max-w-md mx-auto">Belajar sejarah, aqidah, dan fiqih dengan cara yang seru dan menantang.</p>
-              <motion.button 
-                type="button"
-                whileTap={{ scale: 0.95 }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  goToCategorySelect();
-                }} 
-                className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-emerald-600 rounded-xl hover:bg-emerald-700 touch-manipulation"
-              >
-                Mulai Belajar
-                <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </motion.button>
+              <div className="flex flex-col gap-3 max-w-xs mx-auto">
+                <motion.button 
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToCategorySelect();
+                  }} 
+                  className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-emerald-600 rounded-xl hover:bg-emerald-700 shadow-lg shadow-emerald-200 touch-manipulation"
+                >
+                  Mulai Belajar
+                  <ChevronRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </motion.button>
+
+                <motion.button 
+                  type="button"
+                  whileTap={{ scale: 0.95 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setState(prev => ({ ...prev, showAchievements: true }));
+                  }} 
+                  className="inline-flex items-center justify-center px-8 py-3 font-bold text-emerald-700 transition-all duration-200 bg-white border-2 border-emerald-100 rounded-xl hover:bg-emerald-50 touch-manipulation"
+                >
+                  <Trophy className="mr-2 w-5 h-5" />
+                  Pencapaian
+                </motion.button>
+              </div>
             </motion.div>
           )}
 
+          <AnimatePresence>
+            {state.showAchievements && (
+              <AchievementsModal 
+                unlockedIds={state.progress.achievements} 
+                onClose={() => setState(prev => ({ ...prev, showAchievements: false }))} 
+              />
+            )}
+          </AnimatePresence>
+
           {state.gameState === 'category-select' && (
             <motion.div key="cat" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
+              <div className="flex items-center justify-between">
+                <button 
+                  onClick={() => setState(prev => ({ ...prev, gameState: 'start' }))}
+                  className="p-2 hover:bg-emerald-50 rounded-full transition-colors text-slate-400 hover:text-emerald-600"
+                >
+                  <ArrowLeft className="w-6 h-6" />
+                </button>
+                <div className="flex items-center gap-2">
+                  <StreakDisplay streak={state.progress.streak} />
+                  <CoinDisplay coins={state.progress.coins} />
+                </div>
+              </div>
               <div className="text-center space-y-2">
                 <h2 className="text-3xl font-bold text-emerald-900">Pilih Topik</h2>
                 <p className="text-slate-500">Apa yang ingin kamu pelajari hari ini?</p>
@@ -427,28 +758,45 @@ function App() {
                 ))}
               </div>
 
-              <div className="grid gap-4">
-                {sortedCategories.map((cat) => {
-                  const completedCount = state.progress.completedLevels[cat.id] || 0;
-                  const totalLevels = cat.levels.length;
-                  const progressPercent = Math.round((completedCount / totalLevels) * 100);
+              <motion.div 
+                variants={{
+                  show: { transition: { staggerChildren: 0.1 } }
+                }}
+                initial="hidden"
+                animate="show"
+                className="grid gap-4"
+              >
+                <AnimatePresence mode="popLayout">
+                  {sortedCategories.map((cat) => {
+                    const completedCount = state.progress.completedLevels[cat.id] || 0;
+                    const totalLevels = cat.levels.length;
+                    const progressPercent = Math.round((completedCount / totalLevels) * 100);
 
-                  return (
-                    <motion.button 
-                      key={cat.id} 
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        selectCategory(cat.id);
-                      }} 
-                      whileHover={{ 
-                        y: -8, 
-                        borderColor: "rgb(16 185 129)",
-                        boxShadow: "0 20px 25px -5px rgb(16 185 129 / 0.1), 0 8px 10px -6px rgb(16 185 129 / 0.1)"
-                      }}
-                      whileTap={{ scale: 0.98 }}
-                      className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 transition-all text-left space-y-4 cursor-pointer shadow-sm touch-manipulation"
-                    >
+                    return (
+                      <motion.button 
+                        key={cat.id} 
+                        layout
+                        variants={{
+                          hidden: { opacity: 0, y: 20, scale: 0.95 },
+                          show: { opacity: 1, y: 0, scale: 1 }
+                        }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ 
+                          layout: { type: "spring", stiffness: 500, damping: 30, mass: 1 }
+                        }}
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          selectCategory(cat.id);
+                        }} 
+                        whileHover={{ 
+                          y: -8, 
+                          borderColor: "rgb(16 185 129)",
+                          boxShadow: "0 20px 25px -5px rgb(16 185 129 / 0.1), 0 8px 10px -6px rgb(16 185 129 / 0.1)"
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                        className="group flex flex-col p-6 bg-white rounded-3xl border-2 border-slate-100 transition-all text-left space-y-4 cursor-pointer shadow-sm touch-manipulation"
+                      >
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-4">
                           <div className={`p-3 rounded-2xl ${
@@ -490,7 +838,8 @@ function App() {
                     </motion.button>
                   );
                 })}
-              </div>
+                </AnimatePresence>
+              </motion.div>
               <motion.button 
                 type="button"
                 whileTap={{ scale: 0.95 }}
@@ -541,7 +890,10 @@ function App() {
                   </div>
                   <h2 className="text-2xl font-bold text-emerald-900">{currentCategory?.title}</h2>
                 </div>
-                <CoinDisplay coins={state.progress.coins} />
+                <div className="flex items-center gap-2">
+                  <StreakDisplay streak={state.progress.streak} />
+                  <CoinDisplay coins={state.progress.coins} />
+                </div>
               </div>
 
               <div className="flex flex-col items-center space-y-12 relative py-8">
@@ -767,9 +1119,10 @@ function App() {
                   </motion.div>
                 ) : (
                   <motion.div
-                    key="questions"
+                    key={`question-${state.currentQuestionIndex}`}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
                     className="space-y-8"
                   >
                     <div className="space-y-2">
@@ -791,9 +1144,10 @@ function App() {
                     <span className="text-slate-300">|</span>
                     <span>{currentLevel?.title} • {state.currentQuestionIndex + 1}/{questions.length}</span>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <StreakDisplay streak={state.progress.streak} />
                     <CoinDisplay coins={state.progress.coins} />
-                    <span>Skor: {state.score}</span>
+                    <span className="text-sm font-bold text-emerald-600">Skor: {state.score}</span>
                   </div>
                 </div>
                 <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
@@ -841,7 +1195,14 @@ function App() {
                   )}
                 </AnimatePresence>
 
-                <div className="grid gap-4">
+                <motion.div 
+                  variants={{
+                    show: { transition: { staggerChildren: 0.1 } }
+                  }}
+                  initial="hidden"
+                  animate="show"
+                  className="grid gap-4"
+                >
                   {currentQuestion.options.map((option, index) => {
                     const isSelected = state.selectedAnswer === option;
                     const isCorrect = option === currentQuestion.correctAnswer;
@@ -855,22 +1216,24 @@ function App() {
                     return (
                       <motion.button 
                         key={index} 
+                        variants={{
+                          hidden: { opacity: 0, y: 15, scale: 0.98 },
+                          show: { opacity: 1, y: 0, scale: 1 }
+                        }}
                         type="button"
-                        initial={false}
                         animate={showFeedback ? (
-                          isSelected ? (isCorrect ? { scale: [1, 1.03, 1] } : { x: [0, -2, 2, -2, 2, 0] }) : 
-                          (isCorrect ? { opacity: 1 } : { opacity: 0.5 })
-                        ) : { opacity: 1 }}
+                          isSelected ? (isCorrect ? { scale: [1, 1.06, 1], backgroundColor: '#ecfdf5' } : { x: [0, -6, 6, -6, 6, 0], backgroundColor: '#fff1f2' }) : 
+                          (isCorrect ? { scale: 1, opacity: 1, backgroundColor: '#ecfdf5' } : { scale: 0.96, opacity: 0.4 })
+                        ) : undefined}
                         transition={{
                           type: "spring",
-                          stiffness: 500,
-                          damping: 30,
+                          stiffness: 400,
+                          damping: 25,
                           scale: { type: "tween", duration: 0.4, ease: "easeInOut" },
-                          x: { type: "tween", duration: 0.4, ease: "easeInOut" },
-                          opacity: { duration: 0.4 }
+                          x: { type: "tween", duration: 0.4, ease: "easeInOut" }
                         }}
-                        whileHover={!showFeedback ? { x: 4, backgroundColor: 'rgba(16, 185, 129, 0.05)' } : {}} 
-                        whileTap={!showFeedback ? { scale: 0.98 } : {}} 
+                        whileHover={!showFeedback ? { x: 6, backgroundColor: 'rgba(16, 185, 129, 0.05)', borderColor: 'rgba(16, 185, 129, 0.2)' } : {}} 
+                        whileTap={!showFeedback ? { scale: 0.97 } : {}} 
                         onClick={(e) => {
                           e.preventDefault();
                           handleAnswer(option);
@@ -902,7 +1265,7 @@ function App() {
                       </motion.button>
                     );
                   })}
-                </div>
+                </motion.div>
                 <AnimatePresence>
                   {state.selectedAnswer && (
                     <motion.div 
@@ -1023,6 +1386,34 @@ function App() {
                     <span className="font-bold text-emerald-600">{scorePercentage}%</span>
                   </div>
                 </div>
+
+                {state.newlyUnlockedAchievements.length > 0 && (
+                  <div className="space-y-3 max-w-xs mx-auto">
+                    <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pencapaian Baru Dibuka!</h3>
+                    <div className="space-y-2">
+                      {state.newlyUnlockedAchievements.map(id => {
+                        const achievement = ACHIEVEMENTS.find(a => a.id === id);
+                        if (!achievement) return null;
+                        return (
+                          <motion.div 
+                            key={id}
+                            initial={{ x: -20, opacity: 0 }}
+                            animate={{ x: 0, opacity: 1 }}
+                            className="flex items-center gap-3 p-3 bg-emerald-50 border border-emerald-100 rounded-2xl"
+                          >
+                            <div className="p-2 bg-emerald-500 text-white rounded-xl shadow-sm shadow-emerald-200">
+                              {getIcon(achievement.icon)}
+                            </div>
+                            <div className="text-left">
+                              <p className="text-xs font-bold text-emerald-900">{achievement.title}</p>
+                              <p className="text-[10px] text-emerald-600 leading-tight">{achievement.description}</p>
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {isGood && currentLevel?.keyTakeaways && (
                   <div className="max-w-md mx-auto bg-emerald-50 p-6 rounded-3xl border border-emerald-100 text-left space-y-4">

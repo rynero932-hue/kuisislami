@@ -26,9 +26,22 @@ export interface Category {
   levels: Level[];
 }
 
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlockedAt?: string;
+}
+
 export interface UserProgress {
   completedLevels: Record<string, number>; // categoryId: maxCompletedLevelId
   coins: number;
+  achievements: string[]; // IDs of unlocked achievements
+  lastPlayDate?: string;
+  streak: number;
+  totalQuestionsAnswered: number;
+  perfectScores: number;
 }
 
 export interface QuizState {
@@ -45,5 +58,8 @@ export interface QuizState {
   showHint: boolean;
   showIntro: boolean;
   showExitConfirm: boolean;
+  showAchievements: boolean;
+  newlyUnlockedAchievements: string[];
   categorySort: 'default' | 'alpha' | 'levels';
+  showShareToast: boolean;
 }

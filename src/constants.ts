@@ -1771,3 +1771,60 @@ export const CATEGORIES: Category[] = [
     ]
   }
 ];
+
+export const ACHIEVEMENTS = [
+  {
+    id: 'first_step',
+    title: 'Langkah Pertama',
+    description: 'Selesaikan level pertama kamu.',
+    icon: 'Trophy'
+  },
+  {
+    id: 'perfect_score',
+    title: 'Sempurna!',
+    description: 'Dapatkan skor 100% di satu level.',
+    icon: 'Star'
+  },
+  {
+    id: 'streak_3',
+    title: 'Pejuang Istiqomah',
+    description: 'Main selama 3 hari berturut-turut.',
+    icon: 'Flame'
+  },
+  {
+    id: 'category_sejarah',
+    title: 'Sejarawan Muda',
+    description: 'Selesaikan semua level di kategori Sejarah.',
+    icon: 'History'
+  },
+  {
+    id: 'category_aqidah',
+    title: 'Penjaga Aqidah',
+    description: 'Selesaikan semua level di kategori Aqidah.',
+    icon: 'ShieldCheck'
+  },
+  {
+    id: 'category_fiqih',
+    title: 'Ahli Fiqih',
+    description: 'Selesaikan semua level di kategori Fiqih.',
+    icon: 'BookOpen'
+  },
+  {
+    id: 'category_muamalah',
+    title: 'Mitra Amanah',
+    description: 'Selesaikan semua level di kategori Muamalah.',
+    icon: 'Users'
+  },
+  {
+    id: 'category_akhlak',
+    title: 'Budi Pekerti Luhur',
+    description: 'Selesaikan semua level di kategori Akhlak.',
+    icon: 'Heart'
+  },
+  {
+    id: 'knowledge_seeker',
+    title: 'Pencari Ilmu',
+    description: 'Jawab total 50 pertanyaan dengan benar.',
+    icon: 'Lightbulb'
+  }
+];
